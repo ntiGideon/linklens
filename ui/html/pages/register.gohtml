@@ -1,0 +1,722 @@
+{{define "title"}}Create Your LinkLens Account{{end}}
+
+{{define "description"}}Join thousands of creators who use LinkLens to grow their audience and manage all their important links in one beautiful bio page.{{end}}
+
+{{define "main"}}
+<!-- Google Fonts import -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<div class="registration-container">
+    <!-- Left side - Visual elements -->
+    <div class="registration-visual">
+        <div class="floating-shapes">
+            <div class="shape shape-1"></div>
+            <div class="shape shape-2"></div>
+            <div class="shape shape-3"></div>
+            <div class="shape shape-4"></div>
+        </div>
+
+        <div class="visual-content">
+            <div class="animated-links">
+                <div class="link-item" style="--delay: 0s;">
+                    <div class="link-icon">
+                        <i class="fab fa-youtube"></i>
+                    </div>
+                    <div class="link-url">youtube.com/yourchannel</div>
+                </div>
+                <div class="link-item" style="--delay: 0.2s;">
+                    <div class="link-icon">
+                        <i class="fab fa-instagram"></i>
+                    </div>
+                    <div class="link-url">instagram.com/yourprofile</div>
+                </div>
+                <div class="link-item" style="--delay: 0.4s;">
+                    <div class="link-icon">
+                        <i class="fas fa-shopping-cart"></i>
+                    </div>
+                    <div class="link-url">yourstore.com</div>
+                </div>
+                <div class="link-item" style="--delay: 0.6s;">
+                    <div class="link-icon">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <div class="link-url">contact@you.com</div>
+                </div>
+            </div>
+
+            <div class="visual-quote">
+                <h3>One link to share everything</h3>
+                <p>Join our community of creators and simplify your online presence</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right side - Registration form -->
+    <div class="registration-form-container">
+        <div class="form-header">
+            <a href="/" class="logo">
+                <span class="logo-icon">
+                    <svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 6L20 6C23.3137 6 26 8.68629 26 12V20C26 23.3137 23.3137 26 20 26H12C8.68629 26 6 23.3137 6 20V12C6 8.68629 8.68629 6 12 6Z" fill="#701C1C"/>
+                        <path d="M12 12L16 16M16 16L12 20M16 16L20 20M16 16L20 12" stroke="#F0EAD6" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </span>
+                <span class="logo-text">LinkLens</span>
+            </a>
+            <h1>Create Account</h1>
+            <p>Already have an account? <a href="/login" class="text-link">Sign in</a></p>
+        </div>
+
+        <form class="registration-form" action="/register" method="POST" novalidate>
+            <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+
+            <div class="form-grid">
+                <div class="input-group">
+                    <label for="fullName">Full Name</label>
+                     {{with .Form.FieldErrors.fullname}}
+                                 <label class="has-text-danger">{{.}}</label>
+                                {{end}}
+                    <div class="input-with-icon">
+                        <i class="fas fa-user"></i>
+                        <input type="text" id="fullName" value="{{.Form.Fullname}}" name="fullname" required placeholder="Enter your full name">
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="username">Username</label>
+                     {{with .Form.FieldErrors.username}}
+                                 <label class="has-text-danger">{{.}}</label>
+                                {{end}}
+                    <div class="input-with-icon">
+                        <i class="fas fa-at"></i>
+                        <input type="text" id="username" value="{{.Form.Username}}" name="username" required placeholder="Choose a username">
+                    </div>
+                    <div class="username-preview">
+                        <span>linklens.bio/</span>
+                        <span id="usernameDisplay">username</span>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="email">Email Address</label>
+                     {{with .Form.FieldErrors.email}}
+                                 <label class="has-text-danger">{{.}}</label>
+                                {{end}}
+                    <div class="input-with-icon">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" id="email" value="{{.Form.Email}}" name="email" required placeholder="your@email.com">
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="password">Password</label>
+                     {{with .Form.FieldErrors.password}}
+                                 <label class="has-text-danger">{{.}}</label>
+                                {{end}}
+                    <div class="input-with-icon">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="password" name="password" required placeholder="Create a strong password">
+                        <button type="button" class="toggle-password" aria-label="Show password">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    <div class="password-strength">
+                        <div class="strength-bar">
+                            <div class="strength-progress"></div>
+                        </div>
+                        <span class="strength-text">Password strength</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-options">
+                <label class="checkbox-container">
+                    <input type="checkbox" id="terms" name="terms" required>
+                    <span class="checkmark"></span>
+                    I agree to the <a href="/terms" class="text-link">Terms of Service</a> and <a href="/privacy" class="text-link">Privacy Policy</a>
+                </label>
+
+                <label class="checkbox-container">
+                    <input type="checkbox" id="newsletter" name="newsletter">
+                    <span class="checkmark"></span>
+                    Send me product updates and tips to improve my bio page
+                </label>
+            </div>
+
+            <button type="submit" class="submit-button">
+                <span class="button-text">Create Account</span>
+                <span class="button-icon">
+                    <i class="fas fa-arrow-right"></i>
+                </span>
+            </button>
+
+            <div class="divider">
+                <span>Or continue with</span>
+            </div>
+
+            <div class="social-auth">
+                <button type="button" class="social-button google">
+                    <i class="fab fa-google"></i>
+                    <span>Google</span>
+                </button>
+                <button type="button" class="social-button github">
+                    <i class="fab fa-github"></i>
+                    <span>GitHub</span>
+                </button>
+                <button type="button" class="social-button twitter">
+                    <i class="fab fa-twitter"></i>
+                    <span>Twitter</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    /* Modern registration page styles */
+    .registration-container {
+        display: flex;
+        min-height: 100vh;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        background: #F0EAD6;
+    }
+
+    .registration-visual {
+        flex: 1;
+        background: linear-gradient(135deg, #701C1C 0%, #8D2B2B 100%);
+        color: #F0EAD6;
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+    }
+
+    .floating-shapes {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        top: 0;
+        left: 0;
+    }
+
+    .shape {
+        position: absolute;
+        border-radius: 50%;
+        background: rgba(240, 234, 214, 0.1);
+        animation: float 15s infinite ease-in-out;
+    }
+
+    .shape-1 {
+        width: 200px;
+        height: 200px;
+        top: 10%;
+        left: 10%;
+        animation-delay: 0s;
+    }
+
+    .shape-2 {
+        width: 150px;
+        height: 150px;
+        top: 60%;
+        left: 15%;
+        animation-delay: -5s;
+    }
+
+    .shape-3 {
+        width: 100px;
+        height: 100px;
+        top: 30%;
+        right: 20%;
+        animation-delay: -10s;
+    }
+
+    .shape-4 {
+        width: 120px;
+        height: 120px;
+        bottom: 20%;
+        right: 10%;
+        animation-delay: -7s;
+    }
+
+    .visual-content {
+        position: relative;
+        z-index: 2;
+        max-width: 500px;
+        text-align: center;
+    }
+
+    .animated-links {
+        margin-bottom: 3rem;
+    }
+
+    .link-item {
+        display: flex;
+        align-items: center;
+        background: rgba(240, 234, 214, 0.1);
+        backdrop-filter: blur(10px);
+        border-radius: 16px;
+        padding: 1rem 1.5rem;
+        margin-bottom: 1rem;
+        opacity: 0;
+        transform: translateY(20px);
+        animation: slideIn 0.6s forwards;
+        animation-delay: var(--delay);
+        border: 1px solid rgba(240, 234, 214, 0.2);
+    }
+
+    .link-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #F0EAD6;
+        color: #701C1C;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 1rem;
+        font-size: 1.2rem;
+    }
+
+    .link-url {
+        flex: 1;
+        text-align: left;
+        font-size: 0.9rem;
+    }
+
+    .visual-quote h3 {
+        font-family: 'Outfit', sans-serif;
+        font-size: 2rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+    }
+
+    .visual-quote p {
+        font-size: 1.1rem;
+        opacity: 0.9;
+    }
+
+    .registration-form-container {
+        flex: 0 0 550px;
+        background: #fff;
+        padding: 3rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        box-shadow: -10px 0 30px rgba(0, 0, 0, 0.05);
+    }
+
+    .form-header {
+        margin-bottom: 2.5rem;
+    }
+
+    .logo {
+        display: inline-flex;
+        align-items: center;
+        text-decoration: none;
+        margin-bottom: 1.5rem;
+    }
+
+    .logo-icon {
+        margin-right: 0.5rem;
+    }
+
+    .logo-text {
+        font-family: 'Outfit', sans-serif;
+        font-weight: 700;
+        font-size: 1.5rem;
+        color: #701C1C;
+    }
+
+    .form-header h1 {
+        font-family: 'Outfit', sans-serif;
+        font-size: 2.2rem;
+        font-weight: 700;
+        color: #1a1a1a;
+        margin-bottom: 0.5rem;
+    }
+
+    .form-header p {
+        color: #666;
+    }
+
+    .text-link {
+        color: #701C1C;
+        text-decoration: none;
+        font-weight: 500;
+    }
+
+    .text-link:hover {
+        text-decoration: underline;
+    }
+
+    .form-grid {
+        display: grid;
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .input-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .input-group label {
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+    }
+
+    .input-with-icon {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+    .input-with-icon i {
+        position: absolute;
+        left: 1rem;
+        color: #701C1C;
+        z-index: 2;
+    }
+
+    .input-with-icon input {
+        width: 100%;
+        padding: 1rem 1rem 1rem 3rem;
+        border: 2px solid #e1e1e1;
+        border-radius: 12px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        background: #fff;
+    }
+
+    .input-with-icon input:focus {
+        border-color: #701C1C;
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(112, 28, 28, 0.1);
+    }
+
+    .toggle-password {
+        position: absolute;
+        right: 1rem;
+        background: none;
+        border: none;
+        color: #999;
+        cursor: pointer;
+        z-index: 2;
+    }
+
+    .username-preview {
+        margin-top: 0.5rem;
+        font-size: 0.85rem;
+        color: #666;
+        background: #f7f7f7;
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+    }
+
+    .username-preview span:first-child {
+        color: #999;
+    }
+
+    #usernameDisplay {
+        font-weight: 600;
+        color: #701C1C;
+    }
+
+    .password-strength {
+        margin-top: 0.5rem;
+    }
+
+    .strength-bar {
+        height: 6px;
+        background: #f0f0f0;
+        border-radius: 3px;
+        overflow: hidden;
+        margin-bottom: 0.25rem;
+    }
+
+    .strength-progress {
+        height: 100%;
+        width: 0%;
+        background: #e74c3c;
+        border-radius: 3px;
+        transition: all 0.3s ease;
+    }
+
+    .strength-text {
+        font-size: 0.8rem;
+        color: #999;
+    }
+
+    .form-options {
+        margin-bottom: 2rem;
+    }
+
+    .checkbox-container {
+        display: flex;
+        align-items: flex-start;
+        margin-bottom: 1rem;
+        cursor: pointer;
+        font-size: 0.9rem;
+        color: #555;
+        line-height: 1.4;
+    }
+
+    .checkbox-container input {
+        position: absolute;
+        opacity: 0;
+        cursor: pointer;
+    }
+
+    .checkmark {
+        height: 20px;
+        width: 20px;
+        min-width: 20px;
+        background: #fff;
+        border: 2px solid #ddd;
+        border-radius: 5px;
+        margin-right: 0.75rem;
+        position: relative;
+        transition: all 0.2s ease;
+    }
+
+    .checkbox-container input:checked ~ .checkmark {
+        background: #701C1C;
+        border-color: #701C1C;
+    }
+
+    .checkmark:after {
+        content: "";
+        position: absolute;
+        display: none;
+        left: 6px;
+        top: 2px;
+        width: 5px;
+        height: 10px;
+        border: solid white;
+        border-width: 0 2px 2px 0;
+        transform: rotate(45deg);
+    }
+
+    .checkbox-container input:checked ~ .checkmark:after {
+        display: block;
+    }
+
+    .submit-button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        padding: 1rem 2rem;
+        background: #701C1C;
+        color: #fff;
+        border: none;
+        border-radius: 12px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-bottom: 1.5rem;
+    }
+
+    .submit-button:hover {
+        background: #5a1616;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(112, 28, 28, 0.3);
+    }
+
+    .button-icon {
+        margin-left: 0.5rem;
+    }
+
+    .divider {
+        display: flex;
+        align-items: center;
+        text-align: center;
+        margin-bottom: 1.5rem;
+        color: #999;
+        font-size: 0.9rem;
+    }
+
+    .divider::before,
+    .divider::after {
+        content: '';
+        flex: 1;
+        border-bottom: 1px solid #eee;
+    }
+
+    .divider::before {
+        margin-right: 0.5rem;
+    }
+
+    .divider::after {
+        margin-left: 0.5rem;
+    }
+
+    .social-auth {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.75rem;
+    }
+
+    .social-button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.75rem;
+        border: 2px solid #eee;
+        border-radius: 10px;
+        background: #fff;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .social-button:hover {
+        border-color: #701C1C;
+        transform: translateY(-2px);
+    }
+
+    .social-button i {
+        margin-right: 0.5rem;
+    }
+
+    .social-button.google {
+        color: #DB4437;
+    }
+
+    .social-button.github {
+        color: #333;
+    }
+
+    .social-button.twitter {
+        color: #1DA1F2;
+    }
+
+    /* Animations */
+    @keyframes float {
+        0%, 100% {
+            transform: translateY(0) rotate(0deg);
+        }
+        33% {
+            transform: translateY(-20px) rotate(5deg);
+        }
+        66% {
+            transform: translateY(10px) rotate(-5deg);
+        }
+    }
+
+    @keyframes slideIn {
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Responsive design */
+    @media (max-width: 900px) {
+        .registration-container {
+            flex-direction: column;
+        }
+
+        .registration-visual {
+            display: none;
+        }
+
+        .registration-form-container {
+            flex: 1;
+            padding: 2rem;
+        }
+    }
+
+    @media (max-width: 500px) {
+        .registration-form-container {
+            padding: 1.5rem;
+        }
+
+        .social-auth {
+            grid-template-columns: 1fr;
+        }
+
+        .form-header h1 {
+            font-size: 1.8rem;
+        }
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Username preview
+        const usernameInput = document.getElementById('username');
+        const usernameDisplay = document.getElementById('usernameDisplay');
+
+        usernameInput.addEventListener('input', function() {
+            usernameDisplay.textContent = this.value || 'username';
+        });
+
+        // Password strength meter
+        const passwordInput = document.getElementById('password');
+        const strengthProgress = document.querySelector('.strength-progress');
+        const strengthText = document.querySelector('.strength-text');
+
+        passwordInput.addEventListener('input', function() {
+            const password = this.value;
+            let strength = 0;
+            let text = 'Very weak';
+            let width = '20%';
+            let color = '#e74c3c';
+
+            if (password.length >= 8) strength++;
+            if (password.match(/[a-z]/) && password.match(/[A-Z]/)) strength++;
+            if (password.match(/\d/)) strength++;
+            if (password.match(/[^a-zA-Z\d]/)) strength++;
+
+            switch(strength) {
+                case 1:
+                    text = 'Weak';
+                    width = '40%';
+                    color = '#e67e22';
+                    break;
+                case 2:
+                    text = 'Fair';
+                    width = '60%';
+                    color = '#f1c40f';
+                    break;
+                case 3:
+                    text = 'Good';
+                    width = '80%';
+                    color = '#2ecc71';
+                    break;
+                case 4:
+                    text = 'Strong';
+                    width = '100%';
+                    color = '#27ae60';
+                    break;
+            }
+
+            strengthProgress.style.width = width;
+            strengthProgress.style.background = color;
+            strengthText.textContent = text;
+            strengthText.style.color = color;
+        });
+
+        // Toggle password visibility
+        const togglePassword = document.querySelector('.toggle-password');
+        const passwordField = document.getElementById('password');
+
+        togglePassword.addEventListener('click', function() {
+            const type = passwordField.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordField.setAttribute('type', type);
+
+            this.innerHTML = type === 'password' ? '<i class="fas fa-eye"></i>' : '<i class="fas fa-eye-slash"></i>';
+        });
+    });
+</script>
+{{end}}

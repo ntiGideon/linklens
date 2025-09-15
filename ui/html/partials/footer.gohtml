@@ -1,0 +1,189 @@
+{{define "footer"}}
+<footer class="footer" style="background-color: #F0EAD6; color: #701C1C;">
+    <div class="container">
+        <div class="columns">
+            <div class="column is-4">
+                <div class="content">
+                    <h3 class="title is-5" style="color: #701C1C;">LinkLens</h3>
+                    <p>The ultimate link management platform for content creators, influencers, and businesses.</p>
+                    <div class="field is-grouped is-grouped-multiline">
+                        <div class="control">
+                            <a class="button is-small" style="background-color: #701C1C; color: #F0EAD6;">
+                                <span class="icon">
+                                    <i class="fab fa-twitter"></i>
+                                </span>
+                            </a>
+                        </div>
+                        <div class="control">
+                            <a class="button is-small" style="background-color: #701C1C; color: #F0EAD6;">
+                                <span class="icon">
+                                    <i class="fab fa-facebook-f"></i>
+                                </span>
+                            </a>
+                        </div>
+                        <div class="control">
+                            <a class="button is-small" style="background-color: #701C1C; color: #F0EAD6;">
+                                <span class="icon">
+                                    <i class="fab fa-instagram"></i>
+                                </span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="column is-2">
+                <div class="content">
+                    <h4 class="title is-6" style="color: #701C1C;">Product</h4>
+                    <ul>
+                        <li><a href="#features" style="color: #701C1C;">Features</a></li>
+                        <li><a href="#pricing" style="color: #701C1C;">Pricing</a></li>
+                        <li><a href="#examples" style="color: #701C1C;">Examples</a></li>
+                        <li><a href="/updates" style="color: #701C1C;">Updates</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="column is-2">
+                <div class="content">
+                    <h4 class="title is-6" style="color: #701C1C;">Company</h4>
+                    <ul>
+                        <li><a href="/about" style="color: #701C1C;">About</a></li>
+                        <li><a href="/blog" style="color: #701C1C;">Blog</a></li>
+                        <li><a href="/careers" style="color: #701C1C;">Careers</a></li>
+                        <li><a href="/press" style="color: #701C1C;">Press</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="column is-2">
+                <div class="content">
+                    <h4 class="title is-6" style="color: #701C1C;">Support</h4>
+                    <ul>
+                        <li><a href="/help" style="color: #701C1C;">Help Center</a></li>
+                        <li><a href="/contact" style="color: #701C1C;">Contact</a></li>
+                        <li><a href="/status" style="color: #701C1C;">Status</a></li>
+                        <li><a href="/privacy" style="color: #701C1C;">Privacy</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="column is-2">
+                <div class="content">
+                    <h4 class="title is-6" style="color: #701C1C;">Developers</h4>
+                    <ul>
+                        <li><a href="/api" style="color: #701C1C;">API</a></li>
+                        <li><a href="/docs" style="color: #701C1C;">Documentation</a></li>
+                        <li><a href="/guides" style="color: #701C1C;">Guides</a></li>
+                        <li><a href="/opensource" style="color: #701C1C;">Open Source</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <hr>
+        <div class="columns is-vcentered">
+            <div class="column is-6">
+                <p>&copy; 2023 LinkLens. All rights reserved.</p>
+            </div>
+            <div class="column is-6 has-text-right">
+                <div class="field is-grouped is-grouped-multiline">
+                    <p class="control">
+                        <a href="/terms" style="color: #701C1C;">Terms of Service</a>
+                    </p>
+                    <p class="control">
+                        <a href="/privacy" style="color: #701C1C;">Privacy Policy</a>
+                    </p>
+                    <p class="control">
+                        <a href="/cookies" style="color: #701C1C;">Cookie Policy</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</footer>
+
+
+<style>
+    /* Custom CSS for LinkLens */
+    body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+        font-weight: 400;
+        line-height: 1.6;
+        color: #333;
+    }
+
+    .navbar {
+        background-color: #F0EAD6;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .navbar-item:hover {
+        background-color: transparent !important;
+        color: #701C1C !important;
+    }
+
+    .card.is-featured {
+        transform: scale(1.05);
+    }
+
+    @media (max-width: 768px) {
+        .card.is-featured {
+            transform: scale(1);
+        }
+    }
+
+    /* Smooth scrolling */
+    html {
+        scroll-behavior: smooth;
+    }
+
+    /* Button hover effects */
+    .button[style*="background-color: #701C1C"]:hover {
+        background-color: #5a1616 !important;
+        color: #F0EAD6 !important;
+    }
+
+    .button.is-outlined[style*="border-color: #701C1C"]:hover {
+        background-color: #701C1C !important;
+        color: #F0EAD6 !important;
+    }
+</style>
+
+<script>
+    // Bulma navbar burger functionality
+    document.addEventListener('DOMContentLoaded', () => {
+        // Get all "navbar-burger" elements
+        const $navbarBurgers = Array.prototype.slice.call(document.querySelectorAll('.navbar-burger'), 0);
+
+        // Add a click event on each of them
+        $navbarBurgers.forEach( el => {
+            el.addEventListener('click', () => {
+
+                // Get the target from the "data-target" attribute
+                const target = el.dataset.target;
+                const $target = document.getElementById(target);
+
+                // Toggle the "is-active" class on both the "navbar-burger" and the "navbar-menu"
+                el.classList.toggle('is-active');
+                $target.classList.toggle('is-active');
+            });
+        });
+    });
+
+    // Simple animation on scroll
+    document.addEventListener('DOMContentLoaded', function() {
+        const animatedElements = document.querySelectorAll('.card, .title, .subtitle');
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('animate__animated', 'animate__fadeInUp');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, {
+            threshold: 0.1
+        });
+
+        animatedElements.forEach(el => {
+            observer.observe(el);
+        });
+    });
+</script>
+{{end}}

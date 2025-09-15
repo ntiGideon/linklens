@@ -1,0 +1,433 @@
+{{define "nav"}}
+<!-- Modern Navbar with unique design -->
+<nav class="navbar-modern" role="navigation" aria-label="main navigation">
+    <div class="nav-container">
+        <!-- Logo with creative design -->
+        <div class="nav-logo">
+            <a href="/" class="logo-link">
+                <div class="logo-icon">
+                    <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 6L20 6C23.3137 6 26 8.68629 26 12V20C26 23.3137 23.3137 26 20 26H12C8.68629 26 6 23.3137 6 20V12C6 8.68629 8.68629 6 12 6Z" fill="#701C1C"/>
+                        <path d="M12 12L16 16M16 16L12 20M16 16L20 20M16 16L20 12" stroke="#F0EAD6" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <span class="logo-text">
+                    <span class="logo-main">Link</span><span class="logo-accent">Lens</span>
+                </span>
+            </a>
+        </div>
+
+        <!-- Center navigation with modern style -->
+        <div class="nav-center">
+            <a href="#features" class="nav-link">
+                <span class="nav-icon"><i class="fas fa-star"></i></span>
+                <span class="nav-text">Features</span>
+            </a>
+            <a href="#pricing" class="nav-link">
+                <span class="nav-icon"><i class="fas fa-tag"></i></span>
+                <span class="nav-text">Pricing</span>
+            </a>
+            <a href="#examples" class="nav-link">
+                <span class="nav-icon"><i class="fas fa-palette"></i></span>
+                <span class="nav-text">Examples</span>
+            </a>
+        </div>
+
+        <!-- Right side with auth buttons - modern style -->
+        <div class="nav-actions">
+            <a href="/login" class="auth-btn login-btn">
+                <span class="btn-icon"><i class="fas fa-sign-in-alt"></i></span>
+                <span class="btn-text">Log in</span>
+            </a>
+            <a href="/register" class="auth-btn signup-btn">
+                <span class="btn-icon"><i class="fas fa-user-plus"></i></span>
+                <span class="btn-text">Sign up free</span>
+            </a>
+        </div>
+
+        <!-- Mobile menu button -->
+        <div class="nav-toggle">
+            <div class="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile menu (initially hidden) -->
+    <div class="nav-mobile">
+        <a href="#features" class="mobile-nav-link">
+            <i class="fas fa-star"></i>
+            <span>Features</span>
+        </a>
+        <a href="#pricing" class="mobile-nav-link">
+            <i class="fas fa-tag"></i>
+            <span>Pricing</span>
+        </a>
+        <a href="#examples" class="mobile-nav-link">
+            <i class="fas fa-palette"></i>
+            <span>Examples</span>
+        </a>
+        <div class="mobile-auth-buttons">
+            <a href="/login" class="mobile-login-btn">Log in</a>
+            <a href="/signup" class="mobile-signup-btn">Sign up free</a>
+        </div>
+    </div>
+</nav>
+
+<!-- Google Fonts import -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+    /* Professional font system */
+    body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+        font-weight: 400;
+        line-height: 1.6;
+        color: #333;
+    }
+
+    h1, h2, h3, h4, h5, h6,
+    .title, .subtitle,
+    .logo-text,
+    .nav-text,
+    .btn-text {
+        font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        font-weight: 600;
+        line-height: 1.2;
+    }
+
+    /* Modern navbar styles */
+    .navbar-modern {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        background: rgba(240, 234, 214, 0.95);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid rgba(112, 28, 28, 0.1);
+        z-index: 1000;
+        padding: 0.5rem 0;
+        font-family: 'Outfit', sans-serif;
+    }
+
+    .nav-container {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 1.5rem;
+    }
+
+    /* Logo styles */
+    .nav-logo {
+        flex: 0 0 auto;
+    }
+
+    .logo-link {
+        display: flex;
+        align-items: center;
+        text-decoration: none;
+    }
+
+    .logo-icon {
+        margin-right: 0.5rem;
+        display: flex;
+        align-items: center;
+    }
+
+    .logo-text {
+        font-weight: 800;
+        font-size: 1.5rem;
+        letter-spacing: -0.5px;
+    }
+
+    .logo-main {
+        color: #701C1C;
+    }
+
+    .logo-accent {
+        color: #A82C2C;
+    }
+
+    /* Center navigation */
+    .nav-center {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex: 1 1 auto;
+        gap: 2rem;
+    }
+
+    .nav-link {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-decoration: none;
+        padding: 0.5rem 1rem;
+        border-radius: 12px;
+        transition: all 0.3s ease;
+        position: relative;
+    }
+
+    .nav-link:hover {
+        background: rgba(112, 28, 28, 0.05);
+        transform: translateY(-2px);
+    }
+
+    .nav-link::after {
+        content: '';
+        position: absolute;
+        bottom: -5px;
+        left: 50%;
+        width: 0;
+        height: 2px;
+        background: #701C1C;
+        transition: all 0.3s ease;
+        transform: translateX(-50%);
+    }
+
+    .nav-link:hover::after {
+        width: 70%;
+    }
+
+    .nav-icon {
+        font-size: 1.1rem;
+        color: #701C1C;
+        margin-bottom: 0.25rem;
+    }
+
+    .nav-text {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #701C1C;
+        letter-spacing: 0.2px;
+    }
+
+    /* Auth buttons */
+    .nav-actions {
+        display: flex;
+        gap: 1rem;
+        flex: 0 0 auto;
+    }
+
+    .auth-btn {
+        display: flex;
+        align-items: center;
+        padding: 0.6rem 1.2rem;
+        border-radius: 50px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        font-family: 'Outfit', sans-serif;
+    }
+
+    .login-btn {
+        background: transparent;
+        color: #701C1C;
+        border: 1.5px solid #701C1C;
+    }
+
+    .login-btn:hover {
+        background: rgba(112, 28, 28, 0.1);
+        transform: translateY(-2px);
+    }
+
+    .signup-btn {
+        background: #701C1C;
+        color: #F0EAD6;
+        box-shadow: 0 4px 10px rgba(112, 28, 28, 0.25);
+    }
+
+    .signup-btn:hover {
+        background: #5a1616;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 15px rgba(112, 28, 28, 0.35);
+    }
+
+    .btn-icon {
+        margin-right: 0.5rem;
+        font-size: 0.9rem;
+    }
+
+    /* Mobile toggle */
+    .nav-toggle {
+        display: none;
+        cursor: pointer;
+    }
+
+    .hamburger {
+        width: 24px;
+        height: 18px;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .hamburger span {
+        display: block;
+        height: 2px;
+        width: 100%;
+        background: #701C1C;
+        border-radius: 2px;
+        transition: all 0.3s ease;
+    }
+
+    /* Mobile menu */
+    .nav-mobile {
+        display: none;
+        flex-direction: column;
+        padding: 1rem;
+        background: #F0EAD6;
+        border-top: 1px solid rgba(112, 28, 28, 0.1);
+        font-family: 'Outfit', sans-serif;
+    }
+
+    .mobile-nav-link {
+        display: flex;
+        align-items: center;
+        padding: 1rem;
+        text-decoration: none;
+        color: #701C1C;
+        font-weight: 600;
+        border-bottom: 1px solid rgba(112, 28, 28, 0.1);
+    }
+
+    .mobile-nav-link i {
+        margin-right: 1rem;
+        width: 20px;
+        text-align: center;
+    }
+
+    .mobile-auth-buttons {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        padding: 1rem;
+    }
+
+    .mobile-login-btn, .mobile-signup-btn {
+        padding: 0.8rem;
+        text-align: center;
+        border-radius: 50px;
+        text-decoration: none;
+        font-weight: 600;
+        font-family: 'Outfit', sans-serif;
+    }
+
+    .mobile-login-btn {
+        background: transparent;
+        color: #701C1C;
+        border: 1.5px solid #701C1C;
+    }
+
+    .mobile-signup-btn {
+        background: #701C1C;
+        color: #F0EAD6;
+    }
+
+    /* Responsive styles */
+    @media (max-width: 900px) {
+        .nav-center {
+            gap: 1rem;
+        }
+
+        .nav-text {
+            font-size: 0.8rem;
+        }
+
+        .auth-btn {
+            padding: 0.5rem 1rem;
+        }
+
+        .btn-text {
+            font-size: 0.9rem;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .nav-center, .nav-actions {
+            display: none;
+        }
+
+        .nav-toggle {
+            display: block;
+        }
+
+        .nav-mobile.active {
+            display: flex;
+        }
+
+        .nav-container {
+            padding: 0 1rem;
+        }
+    }
+
+    /* Animation for hamburger when active */
+    .nav-toggle.active .hamburger span:nth-child(1) {
+        transform: rotate(45deg) translate(6px, 6px);
+    }
+
+    .nav-toggle.active .hamburger span:nth-child(2) {
+        opacity: 0;
+    }
+
+    .nav-toggle.active .hamburger span:nth-child(3) {
+        transform: rotate(-45deg) translate(6px, -6px);
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const navToggle = document.querySelector('.nav-toggle');
+        const navMobile = document.querySelector('.nav-mobile');
+
+        navToggle.addEventListener('click', function() {
+            this.classList.toggle('active');
+            navMobile.classList.toggle('active');
+
+            // Toggle body scroll when mobile menu is open
+            document.body.style.overflow = navMobile.classList.contains('active') ? 'hidden' : '';
+        });
+
+        // Close mobile menu when clicking on links
+        const mobileLinks = document.querySelectorAll('.mobile-nav-link, .mobile-login-btn, .mobile-signup-btn');
+        mobileLinks.forEach(link => {
+            link.addEventListener('click', function() {
+                navToggle.classList.remove('active');
+                navMobile.classList.remove('active');
+                document.body.style.overflow = '';
+            });
+        });
+
+        // Add scroll effect to navbar
+        let lastScroll = 0;
+        const navbar = document.querySelector('.navbar-modern');
+
+        window.addEventListener('scroll', function() {
+            const currentScroll = window.pageYOffset;
+
+            if (currentScroll <= 0) {
+                navbar.style.boxShadow = 'none';
+                return;
+            }
+
+            if (currentScroll > lastScroll && currentScroll > 100) {
+                // Scrolling down
+                navbar.style.transform = 'translateY(-100%)';
+            } else {
+                // Scrolling up
+                navbar.style.transform = 'translateY(0)';
+                navbar.style.boxShadow = '0 4px 20px rgba(0, 0, 0, 0.1)';
+            }
+
+            lastScroll = currentScroll;
+        });
+    });
+</script>
+{{end}}

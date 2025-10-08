@@ -1,0 +1,1136 @@
+{{define "title"}}Dashboard - LinkLens{{end}}
+
+{{define "description"}}Manage your links, track analytics, and customize your bio page.{{end}}
+
+{{define "main"}}
+<div class="dashboard-container">
+
+    {{template "sidebar" .}}
+
+    <!-- Main Content -->
+    <div class="dashboard-main">
+        <header class="dashboard-header">
+            <h1 class="dashboard-title">Dashboard</h1>
+            <div class="header-actions">
+                <button class="btn btn-primary" id="addLinkBtn">
+                    <i class="fas fa-plus"></i>
+                    <span>Add Link</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Stats Overview -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-link"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{.DashboardData.TotalLinks}}</h3>
+                    <p>Total Links</p>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-mouse-pointer"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{.DashboardData.TotalClicks}}</h3>
+                    <p>Total Clicks</p>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{.DashboardData.ActiveLinks}}</h3>
+                    <p>Active Links</p>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-eye"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{.DashboardData.Profile.Views}}</h3>
+                    <p>Profile Views</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="section">
+            <div class="section-header">
+                <h2>Quick Actions</h2>
+            </div>
+            <div class="action-buttons">
+                <button class="action-button" onclick="showAddLinkModal()">
+                    <i class="fas fa-plus"></i>
+                    <span>Add New Link</span>
+                </button>
+                <a href="/dashboard/appearance" class="action-button">
+                    <i class="fas fa-paint-brush"></i>
+                    <span>Customize Profile</span>
+                </a>
+                <a href="/{{.DashboardData.User.Username}}" class="action-button" target="_blank">
+                    <i class="fas fa-external-link-alt"></i>
+                    <span>View Your Profile</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Recent Links -->
+        <div class="section">
+            <div class="section-header">
+                <h2>Your Links</h2>
+                <p class="section-subtitle">Drag and drop to reorder your links</p>
+            </div>
+            <div class="links-list" id="linksList">
+                {{range .DashboardData.Links}}
+                <div class="link-item" data-link-id="{{.ID}}">
+                    <div class="link-handle">
+                        <i class="fas fa-grip-lines"></i>
+                    </div>
+                    <div class="link-icon">
+                        <i class="{{.Icon}}"></i>
+                    </div>
+                    <div class="link-content">
+                        <h4>{{.Title}}</h4>
+                        <p class="link-url">{{.URL}}</p>
+                        <div class="link-stats">
+                            <span class="click-count">{{.ClickCount}} clicks</span>
+                            <span class="link-status {{.Status}}">{{.Status}}</span>
+                        </div>
+                    </div>
+                    <div class="link-actions">
+                        <button class="action-btn toggle-status" data-link-id="{{.ID}}" data-status="{{.Status}}">
+                            <i class="fas fa-{{if eq .Status "active"}}toggle-on{{else}}toggle-off{{end}}"></i>
+                        </button>
+                        <button class="action-btn edit-link" onclick="showEditLinkModal()" data-link-id="{{.ID}}">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="action-btn delete-link" data-link-id="{{.ID}}">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+                {{else}}
+                <div class="empty-state">
+                    <i class="fas fa-link"></i>
+                    <h3>No links yet</h3>
+                    <p>Add your first link to get started!</p>
+                    <button class="btn btn-primary" onclick="showAddLinkModal()">
+                        Add Your First Link
+                    </button>
+                </div>
+                {{end}}
+            </div>
+        </div>
+    </div>
+    <!-- main dashboard ends -->
+
+</div>
+
+<!-- Add Link Modal -->
+<div class="modal " id="addLinkModal">
+    <div class="modal-background"></div>
+    <div class="modal-card">
+        <header class="modal-card-head">
+            <p class="modal-card-title has-text-primary">Add New Link</p>
+            <button class="modal-close" aria-label="close" onclick="closeModal('addLinkModal')">
+                <i class="fas fa-times"></i>
+            </button>
+        </header>
+        <section class="modal-card-body">
+            <form id="addLinkForm" action="/links/create" method="POST" novalidate>
+                <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+                <div class="form-group">
+                    <label class="form-label has-text-white">Title</label>
+                    <input class="form-input" value="{{.Form.Title}}" type="text" name="title" required placeholder="e.g., My YouTube Channel">
+                </div>
+                <div class="form-group">
+                    <label class="form-label has-text-white">URL</label>
+                    <input class="form-input" value="{{.Form.URL}}" type="url" name="url" required placeholder="https://example.com">
+                </div>
+                <div class="form-group">
+                    <label class="form-label has-text-white">Description (Optional)</label>
+                    <textarea class="form-textarea" name="description" placeholder="Brief description of this link">{{.Form.Description}}</textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label has-text-white">Icon (Optional)</label>
+                    <div class="form-select">
+                        <select name="icon">
+                            <option value="">Select an icon</option>
+                            <option value="fab fa-youtube">YouTube</option>
+                            <option value="fab fa-instagram">Instagram</option>
+                            <option value="fab fa-twitter">Twitter</option>
+                            <option value="fab fa-facebook">Facebook</option>
+                            <option value="fab fa-linkedin">LinkedIn</option>
+                            <option value="fab fa-github">GitHub</option>
+                            <option value="fas fa-globe">Website</option>
+                            <option value="fas fa-envelope">Email</option>
+                            <option value="fas fa-shopping-cart">Store</option>
+                        </select>
+                    </div>
+                </div>
+                <footer class="modal-card-foot">
+                    <button class="btn btn-primary" type="submit">Add Link</button>
+                    <button class="btn btn-secondary has-text-dark" type="button" onclick="closeModal('addLinkModal')">Cancel</button>
+                </footer>
+            </form>
+        </section>
+    </div>
+</div>
+
+<!-- Edit Link Modal -->
+<div class="modal" id="editLinkModal">
+    <div class="modal-background"></div>
+    <div class="modal-card">
+        <header class="modal-card-head">
+            <p class="modal-card-title">Edit Link</p>
+            <button class="modal-close" aria-label="close" onclick="closeModal('editLinkModal')">
+                <i class="fas fa-times"></i>
+            </button>
+        </header>
+        <section class="modal-card-body">
+            <form id="editLinkForm">
+                <input type="hidden" name="id" id="editLinkId">
+                <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+                <div class="form-group">
+                    <label class="form-label">Title</label>
+                    <input class="form-input" value="{{.Form.Title}}" type="text" name="title" required placeholder="e.g., My YouTube Channel">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">URL</label>
+                    <input class="form-input" value="{{.Form.URL}}" type="url" name="url" required placeholder="https://example.com">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Description (Optional)</label>
+                    <textarea class="form-textarea" name="description" placeholder="Brief description of this link">{{.Form.Description}}</textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Icon (Optional)</label>
+                    <div class="form-select">
+                        <select name="icon">
+                            <option value="">Select an icon</option>
+                            <option value="fab fa-youtube">YouTube</option>
+                            <option value="fab fa-instagram">Instagram</option>
+                            <option value="fab fa-twitter">Twitter</option>
+                            <option value="fab fa-facebook">Facebook</option>
+                            <option value="fab fa-linkedin">LinkedIn</option>
+                            <option value="fab fa-github">GitHub</option>
+                            <option value="fas fa-globe">Website</option>
+                            <option value="fas fa-envelope">Email</option>
+                            <option value="fas fa-shopping-cart">Store</option>
+                        </select>
+                    </div>
+                </div>
+                <footer class="modal-card-foot">
+                    <button class="btn btn-primary" type="submit">Save Changes</button>
+                    <button class="btn btn-secondary" type="button" onclick="closeModal('editLinkModal')">Cancel</button>
+                </footer>
+            </form>
+        </section>
+    </div>
+</div>
+
+<style>
+    /* Modern Dashboard Styles */
+    :root {
+        --primary: #701C1C;
+        --primary-light: #8a3a3a;
+        --primary-dark: #5a1515;
+        --background: #F8F9FA;
+        --card-bg: #FFFFFF;
+        --text-primary: #212529;
+        --text-secondary: #6C757D;
+        --text-light: #F0EAD6;
+        --border: #E9ECEF;
+        --success: #28A745;
+        --danger: #DC3545;
+        --warning: #FFC107;
+        --info: #17A2B8;
+        --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        --radius: 10px;
+        --transition: all 0.3s ease;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        font-size: 14px;
+        line-height: 1.5;
+        color: var(--text-primary);
+        background-color: var(--background);
+    }
+
+    .dashboard-container {
+        display: flex;
+        min-height: 100vh;
+    }
+
+
+    /* Main Content Styles */
+    .dashboard-main {
+        flex: 1;
+        padding: 1.5rem 2rem;
+        margin-left: 240px;
+        background-color: var(--background);
+    }
+
+    .dashboard-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+    }
+
+    .dashboard-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    /* Button Styles */
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.5rem 1rem;
+        border-radius: 6px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: var(--transition);
+        border: none;
+        outline: none;
+    }
+
+    .btn i {
+        margin-right: 0.5rem;
+        font-size: 0.8rem;
+    }
+
+    .btn-primary {
+        background-color: var(--primary);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background-color: var(--primary-light);
+    }
+
+    .btn-secondary {
+        background-color: #f1f3f5;
+        color: var(--text-secondary);
+    }
+
+    .btn-secondary:hover {
+        background-color: #e9ecef;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .stat-card {
+        background: var(--card-bg);
+        padding: 1.25rem;
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        display: flex;
+        align-items: center;
+        transition: var(--transition);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+    }
+
+    .stat-icon {
+        width: 44px;
+        height: 44px;
+        background: var(--primary);
+        color: var(--text-light);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 1rem;
+        font-size: 1rem;
+    }
+
+    .stat-content h3 {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: var(--primary);
+        margin: 0;
+        line-height: 1.2;
+    }
+
+    .stat-content p {
+        color: var(--text-secondary);
+        margin: 0;
+        font-size: 0.85rem;
+    }
+
+    /* Section Styles */
+    .section {
+        background: var(--card-bg);
+        padding: 1.5rem;
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        margin-bottom: 1.5rem;
+    }
+
+    .section-header {
+        margin-bottom: 1.25rem;
+    }
+
+    .section-header h2 {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 0.25rem;
+    }
+
+    .section-subtitle {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+    }
+
+    /* Action Buttons */
+    .action-buttons {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 1rem;
+    }
+
+    .action-button {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 1.25rem;
+        background: #f8f9fa;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        color: var(--text-primary);
+        text-decoration: none;
+        transition: var(--transition);
+        cursor: pointer;
+    }
+
+    .action-button:hover {
+        background: var(--primary);
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: var(--shadow);
+    }
+
+    .action-button i {
+        font-size: 1.5rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .action-button span {
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+
+    /* Link Items */
+    .links-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .link-item {
+        display: flex;
+        align-items: center;
+        padding: 1rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--card-bg);
+        cursor: move;
+        transition: var(--transition);
+        position: relative;
+    }
+
+    .link-item:hover {
+        border-color: var(--primary);
+    }
+
+    .link-item.dragging {
+        opacity: 0.7;
+        background-color: #f8f9fa;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .link-item.drag-over {
+        background-color: #f1f3f5;
+        border: 2px dashed var(--primary);
+    }
+
+    .link-handle {
+        margin-right: 1rem;
+        color: var(--text-secondary);
+        cursor: grab;
+        padding: 0.25rem;
+    }
+
+    .link-handle:active {
+        cursor: grabbing;
+    }
+
+    .link-icon {
+        width: 36px;
+        height: 36px;
+        background: var(--primary);
+        color: var(--text-light);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 1rem;
+        font-size: 0.9rem;
+    }
+
+    .link-content {
+        flex: 1;
+    }
+
+    .link-content h4 {
+        margin: 0;
+        color: var(--text-primary);
+        font-size: 0.95rem;
+        font-weight: 500;
+        margin-bottom: 0.25rem;
+    }
+
+    .link-url {
+        margin: 0;
+        color: var(--text-secondary);
+        font-size: 0.8rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        max-width: 300px;
+    }
+
+    .link-stats {
+        margin-top: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .click-count {
+        font-size: 0.75rem;
+        color: var(--primary);
+        font-weight: 500;
+    }
+
+    .link-status {
+        font-size: 0.7rem;
+        padding: 0.2rem 0.5rem;
+        border-radius: 4px;
+        font-weight: 500;
+    }
+
+    .link-status.active {
+        background: #e7f4e9;
+        color: var(--success);
+    }
+
+    .link-status.inactive {
+        background: #fbe7e8;
+        color: var(--danger);
+    }
+
+    .link-actions {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .action-btn {
+        width: 30px;
+        height: 30px;
+        border: none;
+        border-radius: 6px;
+        background: #f8f9fa;
+        color: var(--text-secondary);
+        cursor: pointer;
+        transition: var(--transition);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .action-btn:hover {
+        background: var(--primary);
+        color: white;
+    }
+
+    .action-btn.loading {
+        pointer-events: none;
+        opacity: 0.7;
+    }
+
+    .action-btn i {
+        font-size: 0.8rem;
+    }
+
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 2.5rem 1rem;
+        color: var(--text-secondary);
+    }
+
+    .empty-state i {
+        font-size: 2.5rem;
+        color: var(--primary);
+        margin-bottom: 1rem;
+        opacity: 0.7;
+    }
+
+    .empty-state h3 {
+        font-size: 1.1rem;
+        margin-bottom: 0.5rem;
+        color: var(--text-primary);
+    }
+
+    .empty-state p {
+        margin-bottom: 1.5rem;
+        font-size: 0.9rem;
+    }
+
+    /* Modal Styles */
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+        background-color: rgba(0, 0, 0, 0.5);
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal.is-active {
+        display: flex;
+    }
+
+    .modal-card {
+        background-color: var(--card-bg);
+        border-radius: var(--radius);
+        width: 90%;
+        max-width: 500px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        overflow: hidden;
+    }
+
+    .modal-card-head {
+        padding: 1.25rem 1.5rem;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .modal-card-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .modal-close {
+        background: none;
+        border: none;
+        font-size: 1.1rem;
+        color: var(--text-secondary);
+        cursor: pointer;
+        padding: 0.25rem;
+        border-radius: 4px;
+        transition: var(--transition);
+    }
+
+    .modal-close:hover {
+        color: var(--text-primary);
+        background: #f1f3f5;
+    }
+
+    .modal-card-body {
+        padding: 1.5rem;
+    }
+
+    .modal-card-foot {
+        padding: 1rem 1.5rem;
+        border-top: 1px solid var(--border);
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.75rem;
+    }
+
+    /* Form Styles */
+    .form-group {
+        margin-bottom: 1.25rem;
+    }
+
+    .form-label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-size: 0.85rem;
+        font-weight: 500;
+        color: var(--text-primary);
+    }
+
+    .form-input, .form-textarea, .form-select select {
+        width: 100%;
+        padding: 0.65rem 0.75rem;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        font-size: 0.85rem;
+        transition: var(--transition);
+        background-color: var(--card-bg);
+    }
+
+    .form-input:focus, .form-textarea:focus, .form-select select:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(112, 28, 28, 0.1);
+    }
+
+    .form-textarea {
+        min-height: 100px;
+        resize: vertical;
+    }
+
+    .form-select {
+        position: relative;
+    }
+
+    .form-select::after {
+        content: "\f078";
+        font-family: "Font Awesome 5 Free";
+        font-weight: 900;
+        position: absolute;
+        right: 0.75rem;
+        top: 50%;
+        transform: translateY(-50%);
+        pointer-events: none;
+        color: var(--text-secondary);
+        font-size: 0.8rem;
+    }
+
+    .form-select select {
+        appearance: none;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 992px) {
+        .dashboard-sidebar {
+            width: 200px;
+        }
+
+        .dashboard-main {
+            margin-left: 200px;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .dashboard-sidebar {
+            width: 100%;
+            height: auto;
+            position: relative;
+            padding: 1rem;
+        }
+
+        .dashboard-main {
+            margin-left: 0;
+            padding: 1rem;
+        }
+
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .action-buttons {
+            grid-template-columns: 1fr;
+        }
+
+        .link-item {
+            flex-wrap: wrap;
+        }
+
+        .link-actions {
+            margin-top: 0.75rem;
+            width: 100%;
+            justify-content: flex-end;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .dashboard-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .header-actions {
+            width: 100%;
+        }
+
+        #addLinkBtn {
+            width: 100%;
+        }
+    }
+</style>
+
+<script>
+// JavaScript for dashboard functionality
+function showAddLinkModal() {
+    document.getElementById('addLinkModal').classList.add('is-active');
+}
+
+function showEditLinkModal(linkId) {
+    // Fetch link data and populate the form (not implemented here)
+    document.getElementById('editLinkModal').classList.add('is-active');
+}
+
+function closeModal(modalId) {
+    document.getElementById(modalId).classList.remove('is-active');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const logoutButton = document.getElementById('logoutButton');
+    if (logoutButton) {
+        logoutButton.addEventListener('click', () => {
+            document.querySelector('form[action="/logout"]').submit();
+        });
+    }
+
+    // Initialize drag and drop functionality
+    initDragAndDrop();
+
+    // Add event listener for add link button
+    const addLinkBtn = document.getElementById('addLinkBtn');
+    if (addLinkBtn) {
+        addLinkBtn.addEventListener('click', showAddLinkModal);
+    }
+
+    // Add event listeners for toggle status buttons
+    initToggleStatusButtons();
+});
+
+// Initialize toggle status buttons
+function initToggleStatusButtons() {
+    document.querySelectorAll('.toggle-status').forEach(button => {
+        button.addEventListener('click', function(e) {
+            e.preventDefault();
+            toggleLinkStatus(this);
+        });
+    });
+}
+
+// Toggle link status function
+function toggleLinkStatus(button) {
+    const linkId = button.getAttribute('data-link-id');
+    const currentStatus = button.getAttribute('data-status');
+    const newStatus = currentStatus === 'active' ? 'inactive' : 'active';
+
+    // Show loading state
+    button.classList.add('loading');
+    const originalIcon = button.innerHTML;
+    button.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+
+    // Send AJAX request to toggle status
+    fetch(`/links/toggle/${linkId}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'X-CSRF-Token': document.querySelector('input[name="csrf_token"]').value
+        },
+        body: `csrf_token=${encodeURIComponent(document.querySelector('input[name="csrf_token"]').value)}`
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error('Network response was not ok');
+        }
+        return response;
+    })
+    .then(() => {
+        // Update the UI
+        button.setAttribute('data-status', newStatus);
+
+        // Update the icon
+        const icon = button.querySelector('i');
+        if (newStatus === 'active') {
+            icon.className = 'fas fa-toggle-on';
+        } else {
+            icon.className = 'fas fa-toggle-off';
+        }
+
+        // Update the status text
+        const statusElement = button.closest('.link-item').querySelector('.link-status');
+        statusElement.textContent = newStatus;
+        statusElement.className = `link-status ${newStatus}`;
+
+        // Show success notification
+        showNotification('Link status updated successfully', 'success');
+    })
+    .catch(error => {
+        console.error('Error toggling link status:', error);
+        showNotification('Failed to update link status', 'error');
+
+        // Restore original icon
+        button.innerHTML = originalIcon;
+    })
+    .finally(() => {
+        button.classList.remove('loading');
+    });
+}
+
+// Drag and Drop Implementation
+function initDragAndDrop() {
+    const linksList = document.getElementById('linksList');
+    if (!linksList) return;
+
+    let draggedItem = null;
+
+    // Add event listeners to all link items
+    document.querySelectorAll('.link-item').forEach(item => {
+        // Make items draggable
+        item.setAttribute('draggable', 'true');
+
+        // Drag start event
+        item.addEventListener('dragstart', function(e) {
+            draggedItem = this;
+            this.classList.add('dragging');
+            setTimeout(() => this.style.opacity = '0.7', 0);
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', this.getAttribute('data-link-id'));
+        });
+
+        // Drag end event
+        item.addEventListener('dragend', function() {
+            this.classList.remove('dragging');
+            this.style.opacity = '1';
+            document.querySelectorAll('.link-item').forEach(item => {
+                item.classList.remove('drag-over');
+            });
+        });
+
+        // Drag over event
+        item.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            return false;
+        });
+
+        // Drag enter event
+        item.addEventListener('dragenter', function(e) {
+            e.preventDefault();
+            this.classList.add('drag-over');
+        });
+
+        // Drag leave event
+        item.addEventListener('dragleave', function() {
+            this.classList.remove('drag-over');
+        });
+
+        // Drop event
+        item.addEventListener('drop', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            this.classList.remove('drag-over');
+
+            if (draggedItem !== this) {
+                // Reorder the DOM elements
+                if (this.parentNode === draggedItem.parentNode) {
+                    // Get all items as array
+                    const items = Array.from(this.parentNode.children);
+                    const draggedIndex = items.indexOf(draggedItem);
+                    const targetIndex = items.indexOf(this);
+
+                    if (draggedIndex < targetIndex) {
+                        this.parentNode.insertBefore(draggedItem, this.nextSibling);
+                    } else {
+                        this.parentNode.insertBefore(draggedItem, this);
+                    }
+                }
+
+                // Save the new order to the server
+                saveLinkOrder();
+            }
+
+            return false;
+        });
+
+        // Touch events for mobile devices
+        let touchStartY = 0;
+        let touchElement = null;
+        let originalPosition = 0;
+
+        item.addEventListener('touchstart', function(e) {
+            touchStartY = e.touches[0].clientY;
+            touchElement = this;
+            originalPosition = this.offsetTop;
+            this.style.transition = 'none';
+        }, {passive: true});
+
+        item.addEventListener('touchmove', function(e) {
+            if (!touchElement) return;
+
+            const touchY = e.touches[0].clientY;
+            const deltaY = touchY - touchStartY;
+
+            if (Math.abs(deltaY) > 10) {
+                // Move the element while dragging
+                this.style.transform = `translateY(${deltaY}px)`;
+
+                // Check if we should reorder
+                const items = Array.from(this.parentNode.children);
+                const currentIndex = items.indexOf(this);
+
+                if (deltaY > 0 && currentIndex < items.length - 1) {
+                    // Moving down
+                    const nextItem = items[currentIndex + 1];
+                    const nextItemRect = nextItem.getBoundingClientRect();
+
+                    if (touchY > nextItemRect.top + nextItemRect.height / 2) {
+                        this.parentNode.insertBefore(nextItem, this);
+                    }
+                } else if (deltaY < 0 && currentIndex > 0) {
+                    // Moving up
+                    const prevItem = items[currentIndex - 1];
+                    const prevItemRect = prevItem.getBoundingClientRect();
+
+                    if (touchY < prevItemRect.top + prevItemRect.height / 2) {
+                        this.parentNode.insertBefore(this, prevItem);
+                    }
+                }
+            }
+        }, {passive: true});
+
+        item.addEventListener('touchend', function() {
+            this.style.transform = '';
+            this.style.transition = '';
+            touchElement = null;
+
+            // Save the new order
+            saveLinkOrder();
+        }, {passive: true});
+    });
+}
+
+// Function to save the new link order to the server
+function saveLinkOrder() {
+    const linkItems = document.querySelectorAll('.link-item');
+    const order = Array.from(linkItems).map(item => item.getAttribute('data-link-id'));
+
+    // Send the new order to the server
+    fetch('/links/reorder', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-Token': document.querySelector('input[name="csrf_token"]').value
+        },
+        body: JSON.stringify({ order: order })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Show a subtle success message
+            showNotification('Link order saved successfully', 'success');
+        } else {
+            console.error('Failed to save order');
+            showNotification('Failed to save link order', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error saving order:', error);
+        showNotification('Error saving link order', 'error');
+    });
+}
+
+// Helper function to show notifications
+function showNotification(message, type = 'info') {
+    // Create notification element
+    const notification = document.createElement('div');
+    notification.className = `notification notification-${type}`;
+    notification.innerHTML = `
+        <div class="notification-content">
+            <span>${message}</span>
+        </div>
+    `;
+
+    // Add styles for notification
+    if (!document.querySelector('.notification-styles')) {
+        const styles = document.createElement('style');
+        styles.className = 'notification-styles';
+        styles.textContent = `
+            .notification {
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 0.75rem 1rem;
+                border-radius: 6px;
+                color: white;
+                font-size: 0.85rem;
+                z-index: 10000;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+                transform: translateX(100%);
+                transition: transform 0.3s ease;
+            }
+            .notification-success {
+                background-color: var(--success);
+            }
+            .notification-error {
+                background-color: var(--danger);
+            }
+            .notification-info {
+                background-color: var(--info);
+            }
+            .notification.show {
+                transform: translateX(0);
+            }
+        `;
+        document.head.appendChild(styles);
+    }
+
+    // Add to document
+    document.body.appendChild(notification);
+
+    // Show notification
+    setTimeout(() => notification.classList.add('show'), 10);
+
+    // Remove after 3 seconds
+    setTimeout(() => {
+        notification.classList.remove('show');
+        setTimeout(() => notification.remove(), 300);
+    }, 3000);
+}
+</script>
+{{end}}

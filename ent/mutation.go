@@ -935,30 +935,31 @@ func (m *ClickMutation) ResetEdge(name string) error {
 // LinkMutation represents an operation that mutates the Link nodes in the graph.
 type LinkMutation struct {
 	config
-	op              Op
-	typ             string
-	id              *int
-	title           *string
-	url             *string
-	icon            *string
-	_order          *int
-	add_order       *int
-	clicks_count    *int
-	addclicks_count *int
-	created_at      *time.Time
-	updated_at      *time.Time
-	status          *link.Status
-	clearedFields   map[string]struct{}
-	profile         *int
-	clearedprofile  bool
-	user            *int
-	cleareduser     bool
-	clicks          map[int]struct{}
-	removedclicks   map[int]struct{}
-	clearedclicks   bool
-	done            bool
-	oldValue        func(context.Context) (*Link, error)
-	predicates      []predicate.Link
+	op             Op
+	typ            string
+	id             *int
+	title          *string
+	url            *string
+	description    *string
+	icon           *string
+	_order         *int
+	add_order      *int
+	click_count    *int
+	addclick_count *int
+	status         *link.Status
+	created_at     *time.Time
+	updated_at     *time.Time
+	clearedFields  map[string]struct{}
+	user           *int
+	cleareduser    bool
+	profile        *int
+	clearedprofile bool
+	clicks         map[int]struct{}
+	removedclicks  map[int]struct{}
+	clearedclicks  bool
+	done           bool
+	oldValue       func(context.Context) (*Link, error)
+	predicates     []predicate.Link
 }
 
 var _ ent.Mutation = (*LinkMutation)(nil)
@@ -1131,6 +1132,55 @@ func (m *LinkMutation) ResetURL() {
 	m.url = nil
 }
 
+// SetDescription sets the "description" field.
+func (m *LinkMutation) SetDescription(s string) {
+	m.description = &s
+}
+
+// Description returns the value of the "description" field in the mutation.
+func (m *LinkMutation) Description() (r string, exists bool) {
+	v := m.description
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDescription returns the old "description" field's value of the Link entity.
+// If the Link object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LinkMutation) OldDescription(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDescription is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDescription requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDescription: %w", err)
+	}
+	return oldValue.Description, nil
+}
+
+// ClearDescription clears the value of the "description" field.
+func (m *LinkMutation) ClearDescription() {
+	m.description = nil
+	m.clearedFields[link.FieldDescription] = struct{}{}
+}
+
+// DescriptionCleared returns if the "description" field was cleared in this mutation.
+func (m *LinkMutation) DescriptionCleared() bool {
+	_, ok := m.clearedFields[link.FieldDescription]
+	return ok
+}
+
+// ResetDescription resets all changes to the "description" field.
+func (m *LinkMutation) ResetDescription() {
+	m.description = nil
+	delete(m.clearedFields, link.FieldDescription)
+}
+
 // SetIcon sets the "icon" field.
 func (m *LinkMutation) SetIcon(s string) {
 	m.icon = &s
@@ -1236,60 +1286,96 @@ func (m *LinkMutation) ResetOrder() {
 	m.add_order = nil
 }
 
-// SetClicksCount sets the "clicks_count" field.
-func (m *LinkMutation) SetClicksCount(i int) {
-	m.clicks_count = &i
-	m.addclicks_count = nil
+// SetClickCount sets the "click_count" field.
+func (m *LinkMutation) SetClickCount(i int) {
+	m.click_count = &i
+	m.addclick_count = nil
 }
 
-// ClicksCount returns the value of the "clicks_count" field in the mutation.
-func (m *LinkMutation) ClicksCount() (r int, exists bool) {
-	v := m.clicks_count
+// ClickCount returns the value of the "click_count" field in the mutation.
+func (m *LinkMutation) ClickCount() (r int, exists bool) {
+	v := m.click_count
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldClicksCount returns the old "clicks_count" field's value of the Link entity.
+// OldClickCount returns the old "click_count" field's value of the Link entity.
 // If the Link object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *LinkMutation) OldClicksCount(ctx context.Context) (v int, err error) {
+func (m *LinkMutation) OldClickCount(ctx context.Context) (v int, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldClicksCount is only allowed on UpdateOne operations")
+		return v, errors.New("OldClickCount is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldClicksCount requires an ID field in the mutation")
+		return v, errors.New("OldClickCount requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldClicksCount: %w", err)
+		return v, fmt.Errorf("querying old value for OldClickCount: %w", err)
 	}
-	return oldValue.ClicksCount, nil
+	return oldValue.ClickCount, nil
 }
 
-// AddClicksCount adds i to the "clicks_count" field.
-func (m *LinkMutation) AddClicksCount(i int) {
-	if m.addclicks_count != nil {
-		*m.addclicks_count += i
+// AddClickCount adds i to the "click_count" field.
+func (m *LinkMutation) AddClickCount(i int) {
+	if m.addclick_count != nil {
+		*m.addclick_count += i
 	} else {
-		m.addclicks_count = &i
+		m.addclick_count = &i
 	}
 }
 
-// AddedClicksCount returns the value that was added to the "clicks_count" field in this mutation.
-func (m *LinkMutation) AddedClicksCount() (r int, exists bool) {
-	v := m.addclicks_count
+// AddedClickCount returns the value that was added to the "click_count" field in this mutation.
+func (m *LinkMutation) AddedClickCount() (r int, exists bool) {
+	v := m.addclick_count
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ResetClicksCount resets all changes to the "clicks_count" field.
-func (m *LinkMutation) ResetClicksCount() {
-	m.clicks_count = nil
-	m.addclicks_count = nil
+// ResetClickCount resets all changes to the "click_count" field.
+func (m *LinkMutation) ResetClickCount() {
+	m.click_count = nil
+	m.addclick_count = nil
+}
+
+// SetStatus sets the "status" field.
+func (m *LinkMutation) SetStatus(l link.Status) {
+	m.status = &l
+}
+
+// Status returns the value of the "status" field in the mutation.
+func (m *LinkMutation) Status() (r link.Status, exists bool) {
+	v := m.status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStatus returns the old "status" field's value of the Link entity.
+// If the Link object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LinkMutation) OldStatus(ctx context.Context) (v link.Status, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStatus requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
+	}
+	return oldValue.Status, nil
+}
+
+// ResetStatus resets all changes to the "status" field.
+func (m *LinkMutation) ResetStatus() {
+	m.status = nil
 }
 
 // SetCreatedAt sets the "created_at" field.
@@ -1364,40 +1450,43 @@ func (m *LinkMutation) ResetUpdatedAt() {
 	m.updated_at = nil
 }
 
-// SetStatus sets the "status" field.
-func (m *LinkMutation) SetStatus(l link.Status) {
-	m.status = &l
+// SetUserID sets the "user" edge to the User entity by id.
+func (m *LinkMutation) SetUserID(id int) {
+	m.user = &id
 }
 
-// Status returns the value of the "status" field in the mutation.
-func (m *LinkMutation) Status() (r link.Status, exists bool) {
-	v := m.status
-	if v == nil {
-		return
-	}
-	return *v, true
+// ClearUser clears the "user" edge to the User entity.
+func (m *LinkMutation) ClearUser() {
+	m.cleareduser = true
 }
 
-// OldStatus returns the old "status" field's value of the Link entity.
-// If the Link object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *LinkMutation) OldStatus(ctx context.Context) (v link.Status, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldStatus requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
-	}
-	return oldValue.Status, nil
+// UserCleared reports if the "user" edge to the User entity was cleared.
+func (m *LinkMutation) UserCleared() bool {
+	return m.cleareduser
 }
 
-// ResetStatus resets all changes to the "status" field.
-func (m *LinkMutation) ResetStatus() {
-	m.status = nil
+// UserID returns the "user" edge ID in the mutation.
+func (m *LinkMutation) UserID() (id int, exists bool) {
+	if m.user != nil {
+		return *m.user, true
+	}
+	return
+}
+
+// UserIDs returns the "user" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// UserID instead. It exists only for internal usage by the builders.
+func (m *LinkMutation) UserIDs() (ids []int) {
+	if id := m.user; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetUser resets all changes to the "user" edge.
+func (m *LinkMutation) ResetUser() {
+	m.user = nil
+	m.cleareduser = false
 }
 
 // SetProfileID sets the "profile" edge to the Profile entity by id.
@@ -1437,45 +1526,6 @@ func (m *LinkMutation) ProfileIDs() (ids []int) {
 func (m *LinkMutation) ResetProfile() {
 	m.profile = nil
 	m.clearedprofile = false
-}
-
-// SetUserID sets the "user" edge to the User entity by id.
-func (m *LinkMutation) SetUserID(id int) {
-	m.user = &id
-}
-
-// ClearUser clears the "user" edge to the User entity.
-func (m *LinkMutation) ClearUser() {
-	m.cleareduser = true
-}
-
-// UserCleared reports if the "user" edge to the User entity was cleared.
-func (m *LinkMutation) UserCleared() bool {
-	return m.cleareduser
-}
-
-// UserID returns the "user" edge ID in the mutation.
-func (m *LinkMutation) UserID() (id int, exists bool) {
-	if m.user != nil {
-		return *m.user, true
-	}
-	return
-}
-
-// UserIDs returns the "user" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// UserID instead. It exists only for internal usage by the builders.
-func (m *LinkMutation) UserIDs() (ids []int) {
-	if id := m.user; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetUser resets all changes to the "user" edge.
-func (m *LinkMutation) ResetUser() {
-	m.user = nil
-	m.cleareduser = false
 }
 
 // AddClickIDs adds the "clicks" edge to the Click entity by ids.
@@ -1566,12 +1616,15 @@ func (m *LinkMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *LinkMutation) Fields() []string {
-	fields := make([]string, 0, 8)
+	fields := make([]string, 0, 9)
 	if m.title != nil {
 		fields = append(fields, link.FieldTitle)
 	}
 	if m.url != nil {
 		fields = append(fields, link.FieldURL)
+	}
+	if m.description != nil {
+		fields = append(fields, link.FieldDescription)
 	}
 	if m.icon != nil {
 		fields = append(fields, link.FieldIcon)
@@ -1579,17 +1632,17 @@ func (m *LinkMutation) Fields() []string {
 	if m._order != nil {
 		fields = append(fields, link.FieldOrder)
 	}
-	if m.clicks_count != nil {
-		fields = append(fields, link.FieldClicksCount)
+	if m.click_count != nil {
+		fields = append(fields, link.FieldClickCount)
+	}
+	if m.status != nil {
+		fields = append(fields, link.FieldStatus)
 	}
 	if m.created_at != nil {
 		fields = append(fields, link.FieldCreatedAt)
 	}
 	if m.updated_at != nil {
 		fields = append(fields, link.FieldUpdatedAt)
-	}
-	if m.status != nil {
-		fields = append(fields, link.FieldStatus)
 	}
 	return fields
 }
@@ -1603,18 +1656,20 @@ func (m *LinkMutation) Field(name string) (ent.Value, bool) {
 		return m.Title()
 	case link.FieldURL:
 		return m.URL()
+	case link.FieldDescription:
+		return m.Description()
 	case link.FieldIcon:
 		return m.Icon()
 	case link.FieldOrder:
 		return m.Order()
-	case link.FieldClicksCount:
-		return m.ClicksCount()
+	case link.FieldClickCount:
+		return m.ClickCount()
+	case link.FieldStatus:
+		return m.Status()
 	case link.FieldCreatedAt:
 		return m.CreatedAt()
 	case link.FieldUpdatedAt:
 		return m.UpdatedAt()
-	case link.FieldStatus:
-		return m.Status()
 	}
 	return nil, false
 }
@@ -1628,18 +1683,20 @@ func (m *LinkMutation) OldField(ctx context.Context, name string) (ent.Value, er
 		return m.OldTitle(ctx)
 	case link.FieldURL:
 		return m.OldURL(ctx)
+	case link.FieldDescription:
+		return m.OldDescription(ctx)
 	case link.FieldIcon:
 		return m.OldIcon(ctx)
 	case link.FieldOrder:
 		return m.OldOrder(ctx)
-	case link.FieldClicksCount:
-		return m.OldClicksCount(ctx)
+	case link.FieldClickCount:
+		return m.OldClickCount(ctx)
+	case link.FieldStatus:
+		return m.OldStatus(ctx)
 	case link.FieldCreatedAt:
 		return m.OldCreatedAt(ctx)
 	case link.FieldUpdatedAt:
 		return m.OldUpdatedAt(ctx)
-	case link.FieldStatus:
-		return m.OldStatus(ctx)
 	}
 	return nil, fmt.Errorf("unknown Link field %s", name)
 }
@@ -1663,6 +1720,13 @@ func (m *LinkMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetURL(v)
 		return nil
+	case link.FieldDescription:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDescription(v)
+		return nil
 	case link.FieldIcon:
 		v, ok := value.(string)
 		if !ok {
@@ -1677,12 +1741,19 @@ func (m *LinkMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetOrder(v)
 		return nil
-	case link.FieldClicksCount:
+	case link.FieldClickCount:
 		v, ok := value.(int)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetClicksCount(v)
+		m.SetClickCount(v)
+		return nil
+	case link.FieldStatus:
+		v, ok := value.(link.Status)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStatus(v)
 		return nil
 	case link.FieldCreatedAt:
 		v, ok := value.(time.Time)
@@ -1698,13 +1769,6 @@ func (m *LinkMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetUpdatedAt(v)
 		return nil
-	case link.FieldStatus:
-		v, ok := value.(link.Status)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetStatus(v)
-		return nil
 	}
 	return fmt.Errorf("unknown Link field %s", name)
 }
@@ -1716,8 +1780,8 @@ func (m *LinkMutation) AddedFields() []string {
 	if m.add_order != nil {
 		fields = append(fields, link.FieldOrder)
 	}
-	if m.addclicks_count != nil {
-		fields = append(fields, link.FieldClicksCount)
+	if m.addclick_count != nil {
+		fields = append(fields, link.FieldClickCount)
 	}
 	return fields
 }
@@ -1729,8 +1793,8 @@ func (m *LinkMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
 	case link.FieldOrder:
 		return m.AddedOrder()
-	case link.FieldClicksCount:
-		return m.AddedClicksCount()
+	case link.FieldClickCount:
+		return m.AddedClickCount()
 	}
 	return nil, false
 }
@@ -1747,12 +1811,12 @@ func (m *LinkMutation) AddField(name string, value ent.Value) error {
 		}
 		m.AddOrder(v)
 		return nil
-	case link.FieldClicksCount:
+	case link.FieldClickCount:
 		v, ok := value.(int)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.AddClicksCount(v)
+		m.AddClickCount(v)
 		return nil
 	}
 	return fmt.Errorf("unknown Link numeric field %s", name)
@@ -1762,6 +1826,9 @@ func (m *LinkMutation) AddField(name string, value ent.Value) error {
 // mutation.
 func (m *LinkMutation) ClearedFields() []string {
 	var fields []string
+	if m.FieldCleared(link.FieldDescription) {
+		fields = append(fields, link.FieldDescription)
+	}
 	if m.FieldCleared(link.FieldIcon) {
 		fields = append(fields, link.FieldIcon)
 	}
@@ -1779,6 +1846,9 @@ func (m *LinkMutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *LinkMutation) ClearField(name string) error {
 	switch name {
+	case link.FieldDescription:
+		m.ClearDescription()
+		return nil
 	case link.FieldIcon:
 		m.ClearIcon()
 		return nil
@@ -1796,23 +1866,26 @@ func (m *LinkMutation) ResetField(name string) error {
 	case link.FieldURL:
 		m.ResetURL()
 		return nil
+	case link.FieldDescription:
+		m.ResetDescription()
+		return nil
 	case link.FieldIcon:
 		m.ResetIcon()
 		return nil
 	case link.FieldOrder:
 		m.ResetOrder()
 		return nil
-	case link.FieldClicksCount:
-		m.ResetClicksCount()
+	case link.FieldClickCount:
+		m.ResetClickCount()
+		return nil
+	case link.FieldStatus:
+		m.ResetStatus()
 		return nil
 	case link.FieldCreatedAt:
 		m.ResetCreatedAt()
 		return nil
 	case link.FieldUpdatedAt:
 		m.ResetUpdatedAt()
-		return nil
-	case link.FieldStatus:
-		m.ResetStatus()
 		return nil
 	}
 	return fmt.Errorf("unknown Link field %s", name)
@@ -1821,11 +1894,11 @@ func (m *LinkMutation) ResetField(name string) error {
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *LinkMutation) AddedEdges() []string {
 	edges := make([]string, 0, 3)
-	if m.profile != nil {
-		edges = append(edges, link.EdgeProfile)
-	}
 	if m.user != nil {
 		edges = append(edges, link.EdgeUser)
+	}
+	if m.profile != nil {
+		edges = append(edges, link.EdgeProfile)
 	}
 	if m.clicks != nil {
 		edges = append(edges, link.EdgeClicks)
@@ -1837,12 +1910,12 @@ func (m *LinkMutation) AddedEdges() []string {
 // name in this mutation.
 func (m *LinkMutation) AddedIDs(name string) []ent.Value {
 	switch name {
-	case link.EdgeProfile:
-		if id := m.profile; id != nil {
-			return []ent.Value{*id}
-		}
 	case link.EdgeUser:
 		if id := m.user; id != nil {
+			return []ent.Value{*id}
+		}
+	case link.EdgeProfile:
+		if id := m.profile; id != nil {
 			return []ent.Value{*id}
 		}
 	case link.EdgeClicks:
@@ -1881,11 +1954,11 @@ func (m *LinkMutation) RemovedIDs(name string) []ent.Value {
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *LinkMutation) ClearedEdges() []string {
 	edges := make([]string, 0, 3)
-	if m.clearedprofile {
-		edges = append(edges, link.EdgeProfile)
-	}
 	if m.cleareduser {
 		edges = append(edges, link.EdgeUser)
+	}
+	if m.clearedprofile {
+		edges = append(edges, link.EdgeProfile)
 	}
 	if m.clearedclicks {
 		edges = append(edges, link.EdgeClicks)
@@ -1897,10 +1970,10 @@ func (m *LinkMutation) ClearedEdges() []string {
 // was cleared in this mutation.
 func (m *LinkMutation) EdgeCleared(name string) bool {
 	switch name {
-	case link.EdgeProfile:
-		return m.clearedprofile
 	case link.EdgeUser:
 		return m.cleareduser
+	case link.EdgeProfile:
+		return m.clearedprofile
 	case link.EdgeClicks:
 		return m.clearedclicks
 	}
@@ -1911,11 +1984,11 @@ func (m *LinkMutation) EdgeCleared(name string) bool {
 // if that edge is not defined in the schema.
 func (m *LinkMutation) ClearEdge(name string) error {
 	switch name {
-	case link.EdgeProfile:
-		m.ClearProfile()
-		return nil
 	case link.EdgeUser:
 		m.ClearUser()
+		return nil
+	case link.EdgeProfile:
+		m.ClearProfile()
 		return nil
 	}
 	return fmt.Errorf("unknown Link unique edge %s", name)
@@ -1925,11 +1998,11 @@ func (m *LinkMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *LinkMutation) ResetEdge(name string) error {
 	switch name {
-	case link.EdgeProfile:
-		m.ResetProfile()
-		return nil
 	case link.EdgeUser:
 		m.ResetUser()
+		return nil
+	case link.EdgeProfile:
+		m.ResetProfile()
 		return nil
 	case link.EdgeClicks:
 		m.ResetClicks()
@@ -1950,8 +2023,12 @@ type ProfileMutation struct {
 	theme              *string
 	uses_custom_domain *bool
 	custom_domain      *string
+	website            *string
+	location           *string
 	clicks_count       *int
 	addclicks_count    *int
+	views              *int
+	addviews           *int
 	clearedFields      map[string]struct{}
 	user               *int
 	cleareduser        bool
@@ -2329,6 +2406,104 @@ func (m *ProfileMutation) ResetCustomDomain() {
 	delete(m.clearedFields, profile.FieldCustomDomain)
 }
 
+// SetWebsite sets the "website" field.
+func (m *ProfileMutation) SetWebsite(s string) {
+	m.website = &s
+}
+
+// Website returns the value of the "website" field in the mutation.
+func (m *ProfileMutation) Website() (r string, exists bool) {
+	v := m.website
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWebsite returns the old "website" field's value of the Profile entity.
+// If the Profile object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ProfileMutation) OldWebsite(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWebsite is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWebsite requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWebsite: %w", err)
+	}
+	return oldValue.Website, nil
+}
+
+// ClearWebsite clears the value of the "website" field.
+func (m *ProfileMutation) ClearWebsite() {
+	m.website = nil
+	m.clearedFields[profile.FieldWebsite] = struct{}{}
+}
+
+// WebsiteCleared returns if the "website" field was cleared in this mutation.
+func (m *ProfileMutation) WebsiteCleared() bool {
+	_, ok := m.clearedFields[profile.FieldWebsite]
+	return ok
+}
+
+// ResetWebsite resets all changes to the "website" field.
+func (m *ProfileMutation) ResetWebsite() {
+	m.website = nil
+	delete(m.clearedFields, profile.FieldWebsite)
+}
+
+// SetLocation sets the "location" field.
+func (m *ProfileMutation) SetLocation(s string) {
+	m.location = &s
+}
+
+// Location returns the value of the "location" field in the mutation.
+func (m *ProfileMutation) Location() (r string, exists bool) {
+	v := m.location
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLocation returns the old "location" field's value of the Profile entity.
+// If the Profile object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ProfileMutation) OldLocation(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLocation is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLocation requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLocation: %w", err)
+	}
+	return oldValue.Location, nil
+}
+
+// ClearLocation clears the value of the "location" field.
+func (m *ProfileMutation) ClearLocation() {
+	m.location = nil
+	m.clearedFields[profile.FieldLocation] = struct{}{}
+}
+
+// LocationCleared returns if the "location" field was cleared in this mutation.
+func (m *ProfileMutation) LocationCleared() bool {
+	_, ok := m.clearedFields[profile.FieldLocation]
+	return ok
+}
+
+// ResetLocation resets all changes to the "location" field.
+func (m *ProfileMutation) ResetLocation() {
+	m.location = nil
+	delete(m.clearedFields, profile.FieldLocation)
+}
+
 // SetClicksCount sets the "clicks_count" field.
 func (m *ProfileMutation) SetClicksCount(i int) {
 	m.clicks_count = &i
@@ -2383,6 +2558,62 @@ func (m *ProfileMutation) AddedClicksCount() (r int, exists bool) {
 func (m *ProfileMutation) ResetClicksCount() {
 	m.clicks_count = nil
 	m.addclicks_count = nil
+}
+
+// SetViews sets the "views" field.
+func (m *ProfileMutation) SetViews(i int) {
+	m.views = &i
+	m.addviews = nil
+}
+
+// Views returns the value of the "views" field in the mutation.
+func (m *ProfileMutation) Views() (r int, exists bool) {
+	v := m.views
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldViews returns the old "views" field's value of the Profile entity.
+// If the Profile object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ProfileMutation) OldViews(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldViews is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldViews requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldViews: %w", err)
+	}
+	return oldValue.Views, nil
+}
+
+// AddViews adds i to the "views" field.
+func (m *ProfileMutation) AddViews(i int) {
+	if m.addviews != nil {
+		*m.addviews += i
+	} else {
+		m.addviews = &i
+	}
+}
+
+// AddedViews returns the value that was added to the "views" field in this mutation.
+func (m *ProfileMutation) AddedViews() (r int, exists bool) {
+	v := m.addviews
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetViews resets all changes to the "views" field.
+func (m *ProfileMutation) ResetViews() {
+	m.views = nil
+	m.addviews = nil
 }
 
 // SetUserID sets the "user" edge to the User entity by id.
@@ -2512,7 +2743,7 @@ func (m *ProfileMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *ProfileMutation) Fields() []string {
-	fields := make([]string, 0, 7)
+	fields := make([]string, 0, 10)
 	if m.display_name != nil {
 		fields = append(fields, profile.FieldDisplayName)
 	}
@@ -2531,8 +2762,17 @@ func (m *ProfileMutation) Fields() []string {
 	if m.custom_domain != nil {
 		fields = append(fields, profile.FieldCustomDomain)
 	}
+	if m.website != nil {
+		fields = append(fields, profile.FieldWebsite)
+	}
+	if m.location != nil {
+		fields = append(fields, profile.FieldLocation)
+	}
 	if m.clicks_count != nil {
 		fields = append(fields, profile.FieldClicksCount)
+	}
+	if m.views != nil {
+		fields = append(fields, profile.FieldViews)
 	}
 	return fields
 }
@@ -2554,8 +2794,14 @@ func (m *ProfileMutation) Field(name string) (ent.Value, bool) {
 		return m.UsesCustomDomain()
 	case profile.FieldCustomDomain:
 		return m.CustomDomain()
+	case profile.FieldWebsite:
+		return m.Website()
+	case profile.FieldLocation:
+		return m.Location()
 	case profile.FieldClicksCount:
 		return m.ClicksCount()
+	case profile.FieldViews:
+		return m.Views()
 	}
 	return nil, false
 }
@@ -2577,8 +2823,14 @@ func (m *ProfileMutation) OldField(ctx context.Context, name string) (ent.Value,
 		return m.OldUsesCustomDomain(ctx)
 	case profile.FieldCustomDomain:
 		return m.OldCustomDomain(ctx)
+	case profile.FieldWebsite:
+		return m.OldWebsite(ctx)
+	case profile.FieldLocation:
+		return m.OldLocation(ctx)
 	case profile.FieldClicksCount:
 		return m.OldClicksCount(ctx)
+	case profile.FieldViews:
+		return m.OldViews(ctx)
 	}
 	return nil, fmt.Errorf("unknown Profile field %s", name)
 }
@@ -2630,12 +2882,33 @@ func (m *ProfileMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetCustomDomain(v)
 		return nil
+	case profile.FieldWebsite:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWebsite(v)
+		return nil
+	case profile.FieldLocation:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLocation(v)
+		return nil
 	case profile.FieldClicksCount:
 		v, ok := value.(int)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetClicksCount(v)
+		return nil
+	case profile.FieldViews:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetViews(v)
 		return nil
 	}
 	return fmt.Errorf("unknown Profile field %s", name)
@@ -2648,6 +2921,9 @@ func (m *ProfileMutation) AddedFields() []string {
 	if m.addclicks_count != nil {
 		fields = append(fields, profile.FieldClicksCount)
 	}
+	if m.addviews != nil {
+		fields = append(fields, profile.FieldViews)
+	}
 	return fields
 }
 
@@ -2658,6 +2934,8 @@ func (m *ProfileMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
 	case profile.FieldClicksCount:
 		return m.AddedClicksCount()
+	case profile.FieldViews:
+		return m.AddedViews()
 	}
 	return nil, false
 }
@@ -2673,6 +2951,13 @@ func (m *ProfileMutation) AddField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddClicksCount(v)
+		return nil
+	case profile.FieldViews:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddViews(v)
 		return nil
 	}
 	return fmt.Errorf("unknown Profile numeric field %s", name)
@@ -2693,6 +2978,12 @@ func (m *ProfileMutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(profile.FieldCustomDomain) {
 		fields = append(fields, profile.FieldCustomDomain)
+	}
+	if m.FieldCleared(profile.FieldWebsite) {
+		fields = append(fields, profile.FieldWebsite)
+	}
+	if m.FieldCleared(profile.FieldLocation) {
+		fields = append(fields, profile.FieldLocation)
 	}
 	return fields
 }
@@ -2720,6 +3011,12 @@ func (m *ProfileMutation) ClearField(name string) error {
 	case profile.FieldCustomDomain:
 		m.ClearCustomDomain()
 		return nil
+	case profile.FieldWebsite:
+		m.ClearWebsite()
+		return nil
+	case profile.FieldLocation:
+		m.ClearLocation()
+		return nil
 	}
 	return fmt.Errorf("unknown Profile nullable field %s", name)
 }
@@ -2746,8 +3043,17 @@ func (m *ProfileMutation) ResetField(name string) error {
 	case profile.FieldCustomDomain:
 		m.ResetCustomDomain()
 		return nil
+	case profile.FieldWebsite:
+		m.ResetWebsite()
+		return nil
+	case profile.FieldLocation:
+		m.ResetLocation()
+		return nil
 	case profile.FieldClicksCount:
 		m.ResetClicksCount()
+		return nil
+	case profile.FieldViews:
+		m.ResetViews()
 		return nil
 	}
 	return fmt.Errorf("unknown Profile field %s", name)
@@ -4858,6 +5164,9 @@ type UserMutation struct {
 	username            *string
 	password            *string
 	email_verified      *bool
+	is_premium          *bool
+	provider            *string
+	provider_id         *string
 	created_at          *time.Time
 	updated_at          *time.Time
 	last_login          *time.Time
@@ -5115,9 +5424,22 @@ func (m *UserMutation) OldUsername(ctx context.Context) (v string, err error) {
 	return oldValue.Username, nil
 }
 
+// ClearUsername clears the value of the "username" field.
+func (m *UserMutation) ClearUsername() {
+	m.username = nil
+	m.clearedFields[user.FieldUsername] = struct{}{}
+}
+
+// UsernameCleared returns if the "username" field was cleared in this mutation.
+func (m *UserMutation) UsernameCleared() bool {
+	_, ok := m.clearedFields[user.FieldUsername]
+	return ok
+}
+
 // ResetUsername resets all changes to the "username" field.
 func (m *UserMutation) ResetUsername() {
 	m.username = nil
+	delete(m.clearedFields, user.FieldUsername)
 }
 
 // SetPassword sets the "password" field.
@@ -5151,9 +5473,22 @@ func (m *UserMutation) OldPassword(ctx context.Context) (v string, err error) {
 	return oldValue.Password, nil
 }
 
+// ClearPassword clears the value of the "password" field.
+func (m *UserMutation) ClearPassword() {
+	m.password = nil
+	m.clearedFields[user.FieldPassword] = struct{}{}
+}
+
+// PasswordCleared returns if the "password" field was cleared in this mutation.
+func (m *UserMutation) PasswordCleared() bool {
+	_, ok := m.clearedFields[user.FieldPassword]
+	return ok
+}
+
 // ResetPassword resets all changes to the "password" field.
 func (m *UserMutation) ResetPassword() {
 	m.password = nil
+	delete(m.clearedFields, user.FieldPassword)
 }
 
 // SetEmailVerified sets the "email_verified" field.
@@ -5190,6 +5525,127 @@ func (m *UserMutation) OldEmailVerified(ctx context.Context) (v bool, err error)
 // ResetEmailVerified resets all changes to the "email_verified" field.
 func (m *UserMutation) ResetEmailVerified() {
 	m.email_verified = nil
+}
+
+// SetIsPremium sets the "is_premium" field.
+func (m *UserMutation) SetIsPremium(b bool) {
+	m.is_premium = &b
+}
+
+// IsPremium returns the value of the "is_premium" field in the mutation.
+func (m *UserMutation) IsPremium() (r bool, exists bool) {
+	v := m.is_premium
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIsPremium returns the old "is_premium" field's value of the User entity.
+// If the User object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserMutation) OldIsPremium(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIsPremium is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIsPremium requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIsPremium: %w", err)
+	}
+	return oldValue.IsPremium, nil
+}
+
+// ResetIsPremium resets all changes to the "is_premium" field.
+func (m *UserMutation) ResetIsPremium() {
+	m.is_premium = nil
+}
+
+// SetProvider sets the "provider" field.
+func (m *UserMutation) SetProvider(s string) {
+	m.provider = &s
+}
+
+// Provider returns the value of the "provider" field in the mutation.
+func (m *UserMutation) Provider() (r string, exists bool) {
+	v := m.provider
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldProvider returns the old "provider" field's value of the User entity.
+// If the User object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserMutation) OldProvider(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldProvider is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldProvider requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldProvider: %w", err)
+	}
+	return oldValue.Provider, nil
+}
+
+// ResetProvider resets all changes to the "provider" field.
+func (m *UserMutation) ResetProvider() {
+	m.provider = nil
+}
+
+// SetProviderID sets the "provider_id" field.
+func (m *UserMutation) SetProviderID(s string) {
+	m.provider_id = &s
+}
+
+// ProviderID returns the value of the "provider_id" field in the mutation.
+func (m *UserMutation) ProviderID() (r string, exists bool) {
+	v := m.provider_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldProviderID returns the old "provider_id" field's value of the User entity.
+// If the User object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserMutation) OldProviderID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldProviderID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldProviderID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldProviderID: %w", err)
+	}
+	return oldValue.ProviderID, nil
+}
+
+// ClearProviderID clears the value of the "provider_id" field.
+func (m *UserMutation) ClearProviderID() {
+	m.provider_id = nil
+	m.clearedFields[user.FieldProviderID] = struct{}{}
+}
+
+// ProviderIDCleared returns if the "provider_id" field was cleared in this mutation.
+func (m *UserMutation) ProviderIDCleared() bool {
+	_, ok := m.clearedFields[user.FieldProviderID]
+	return ok
+}
+
+// ResetProviderID resets all changes to the "provider_id" field.
+func (m *UserMutation) ResetProviderID() {
+	m.provider_id = nil
+	delete(m.clearedFields, user.FieldProviderID)
 }
 
 // SetCreatedAt sets the "created_at" field.
@@ -5569,7 +6025,7 @@ func (m *UserMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *UserMutation) Fields() []string {
-	fields := make([]string, 0, 10)
+	fields := make([]string, 0, 13)
 	if m.create_time != nil {
 		fields = append(fields, user.FieldCreateTime)
 	}
@@ -5587,6 +6043,15 @@ func (m *UserMutation) Fields() []string {
 	}
 	if m.email_verified != nil {
 		fields = append(fields, user.FieldEmailVerified)
+	}
+	if m.is_premium != nil {
+		fields = append(fields, user.FieldIsPremium)
+	}
+	if m.provider != nil {
+		fields = append(fields, user.FieldProvider)
+	}
+	if m.provider_id != nil {
+		fields = append(fields, user.FieldProviderID)
 	}
 	if m.created_at != nil {
 		fields = append(fields, user.FieldCreatedAt)
@@ -5620,6 +6085,12 @@ func (m *UserMutation) Field(name string) (ent.Value, bool) {
 		return m.Password()
 	case user.FieldEmailVerified:
 		return m.EmailVerified()
+	case user.FieldIsPremium:
+		return m.IsPremium()
+	case user.FieldProvider:
+		return m.Provider()
+	case user.FieldProviderID:
+		return m.ProviderID()
 	case user.FieldCreatedAt:
 		return m.CreatedAt()
 	case user.FieldUpdatedAt:
@@ -5649,6 +6120,12 @@ func (m *UserMutation) OldField(ctx context.Context, name string) (ent.Value, er
 		return m.OldPassword(ctx)
 	case user.FieldEmailVerified:
 		return m.OldEmailVerified(ctx)
+	case user.FieldIsPremium:
+		return m.OldIsPremium(ctx)
+	case user.FieldProvider:
+		return m.OldProvider(ctx)
+	case user.FieldProviderID:
+		return m.OldProviderID(ctx)
 	case user.FieldCreatedAt:
 		return m.OldCreatedAt(ctx)
 	case user.FieldUpdatedAt:
@@ -5708,6 +6185,27 @@ func (m *UserMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetEmailVerified(v)
 		return nil
+	case user.FieldIsPremium:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIsPremium(v)
+		return nil
+	case user.FieldProvider:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetProvider(v)
+		return nil
+	case user.FieldProviderID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetProviderID(v)
+		return nil
 	case user.FieldCreatedAt:
 		v, ok := value.(time.Time)
 		if !ok {
@@ -5766,6 +6264,15 @@ func (m *UserMutation) AddField(name string, value ent.Value) error {
 // mutation.
 func (m *UserMutation) ClearedFields() []string {
 	var fields []string
+	if m.FieldCleared(user.FieldUsername) {
+		fields = append(fields, user.FieldUsername)
+	}
+	if m.FieldCleared(user.FieldPassword) {
+		fields = append(fields, user.FieldPassword)
+	}
+	if m.FieldCleared(user.FieldProviderID) {
+		fields = append(fields, user.FieldProviderID)
+	}
 	if m.FieldCleared(user.FieldLastLogin) {
 		fields = append(fields, user.FieldLastLogin)
 	}
@@ -5783,6 +6290,15 @@ func (m *UserMutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *UserMutation) ClearField(name string) error {
 	switch name {
+	case user.FieldUsername:
+		m.ClearUsername()
+		return nil
+	case user.FieldPassword:
+		m.ClearPassword()
+		return nil
+	case user.FieldProviderID:
+		m.ClearProviderID()
+		return nil
 	case user.FieldLastLogin:
 		m.ClearLastLogin()
 		return nil
@@ -5811,6 +6327,15 @@ func (m *UserMutation) ResetField(name string) error {
 		return nil
 	case user.FieldEmailVerified:
 		m.ResetEmailVerified()
+		return nil
+	case user.FieldIsPremium:
+		m.ResetIsPremium()
+		return nil
+	case user.FieldProvider:
+		m.ResetProvider()
+		return nil
+	case user.FieldProviderID:
+		m.ResetProviderID()
 		return nil
 	case user.FieldCreatedAt:
 		m.ResetCreatedAt()

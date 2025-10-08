@@ -10,6 +10,7 @@ import (
 	"github.com/justinas/nosurf"
 	"github.com/ntiGideon/ent"
 	"github.com/ntiGideon/ent/migrate"
+	"github.com/ntiGideon/internal/models"
 	"net/http"
 	"runtime/debug"
 	"time"
@@ -18,11 +19,24 @@ import (
 )
 
 type templateData struct {
-	Form        any
-	Flash       string
-	Toast       map[string]interface{}
-	CurrentYear int
-	CSRFToken   string
+	Form            any
+	Flash           string
+	Toast           map[string]interface{}
+	CurrentYear     int
+	CSRFToken       string
+	IsAuthenticated bool
+	Customize       models.CustomizeData
+
+	// dynamic data
+	DashboardData models.DashboardData
+}
+
+func connectSqlServerDb(connectionString string) (*ent.Client, error) {
+	db, err := ent.Open("sqlserver", connectionString)
+	if err != nil {
+		return nil, err
+	}
+	return db, nil
 }
 
 func connectDB(connectionString string) (*ent.Client, error) {
@@ -49,9 +63,10 @@ func OpenDriver(connectionString string) (*sql.DB, error) {
 
 func (app *application) newTemplate(r *http.Request) templateData {
 	return templateData{
-		CSRFToken:   nosurf.Token(r),
-		CurrentYear: time.Now().Year(),
-		Flash:       app.sessionManager.PopString(r.Context(), "flash"),
+		CSRFToken:       nosurf.Token(r),
+		CurrentYear:     time.Now().Year(),
+		Flash:           app.sessionManager.PopString(r.Context(), "flash"),
+		IsAuthenticated: app.isAuthenticated(r),
 	}
 }
 
@@ -129,9 +144,17 @@ func (app *application) decodePostForm(r *http.Request, dst any) error {
 // A constructor for the TemplateData
 func (app *application) newTemplateData(r *http.Request) templateData {
 	return templateData{
-		CurrentYear: time.Now().Year(),
-		Flash:       app.sessionManager.PopString(r.Context(), "flash"),
-		CSRFToken:   nosurf.Token(r),
-		//IsAuthenticated: app.isAuthenticated(r),
+		CurrentYear:     time.Now().Year(),
+		Flash:           app.sessionManager.PopString(r.Context(), "flash"),
+		CSRFToken:       nosurf.Token(r),
+		IsAuthenticated: app.isAuthenticated(r),
 	}
+}
+
+func (app *application) isAuthenticated(r *http.Request) bool {
+	isAuthenticated, ok := r.Context().Value(isAuthenticatedKey).(bool)
+	if !ok {
+		return false
+	}
+	return isAuthenticated
 }

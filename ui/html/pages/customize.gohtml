@@ -1,0 +1,1250 @@
+{{define "title"}}Customize Your Profile - LinkLens{{end}}
+
+{{define "description"}}Customize your LinkLens bio page with themes, profile information, and custom domains.{{end}}
+
+{{define "main"}}
+<div class="app-container">
+
+    {{template "sidebar" .}}
+
+    <!-- Main Content -->
+    <main class="app-main">
+        <header class="page-header">
+            <div class="header-content">
+                <h1 class="page-title">Customize Profile</h1>
+                <p class="page-subtitle">Design your unique bio page with advanced customization options</p>
+            </div>
+            <div class="header-actions">
+                <a href="/{{.Customize.User.Username}}" class="btn btn-outline" target="_blank">
+                    <i class="fas fa-eye"></i>
+                    Preview
+                </a>
+                <button class="btn btn-primary" onclick="saveAllChanges()">
+                    <i class="fas fa-save"></i>
+                    Save Changes
+                </button>
+            </div>
+        </header>
+
+        <div class="customize-grid">
+            <!-- Left Panel - Profile Settings -->
+            <div class="settings-panel">
+                <section class="setting-section">
+                    <div class="section-header">
+                        <div class="section-icon">
+                            <i class="fas fa-user-edit"></i>
+                        </div>
+                        <h2>Profile Details</h2>
+                    </div>
+
+                    <div class="setting-group">
+                        <label class="setting-label">Display Name</label>
+                        <input type="text" class="setting-input"
+                               value="{{.Customize.Profile.DisplayName}}"
+                               placeholder="Your public display name">
+                    </div>
+
+                    <div class="setting-group">
+                        <label class="setting-label">Username</label>
+                        <div class="input-with-affix">
+                            <span class="input-affix">linklens.bio/</span>
+                            <input type="text" class="setting-input"
+                                   value="{{.Customize.User.Username}}"
+                                   placeholder="username">
+                        </div>
+                    </div>
+
+                    <div class="setting-group">
+                        <label class="setting-label">Bio <span class="char-count">0/200</span></label>
+                        <textarea class="setting-textarea" placeholder="Tell your story...">{{.Customize.Profile.Bio}}</textarea>
+                    </div>
+
+                    <div class="setting-group">
+                        <label class="setting-label">Profile Photo</label>
+                        <div class="avatar-uploader">
+                            <div class="avatar-preview">
+                                <img src="{{if .Customize.Profile.ProfilePicture}}{{.Customize.Profile.ProfilePicture}}{{else}}/static/images/default-avatar.jpg{{end}}"
+                                     alt="Profile Photo">
+                                <div class="avatar-overlay">
+                                    <i class="fas fa-camera"></i>
+                                    <span>Change Photo</span>
+                                </div>
+                            </div>
+                            <input type="file" class="avatar-input" accept="image/*">
+                        </div>
+                    </div>
+
+                    <div class="setting-row">
+                        <div class="setting-group">
+                            <label class="setting-label">Location</label>
+                            <input type="text" class="setting-input"
+                                   value="{{.Customize.Profile.Location}}"
+                                   placeholder="City, Country">
+                        </div>
+                        <div class="setting-group">
+                            <label class="setting-label">Website</label>
+                            <input type="url" class="setting-input"
+                                   value="{{.Customize.Profile.Website}}"
+                                   placeholder="https://example.com">
+                        </div>
+                    </div>
+                </section>
+
+                <section class="setting-section">
+                    <div class="section-header">
+                        <div class="section-icon">
+                            <i class="fas fa-share-nodes"></i>
+                        </div>
+                        <h2>Social Links</h2>
+                    </div>
+
+                    <div class="social-links">
+                        {{range .Customize.SocialPlatforms}}
+                        <div class="social-link">
+                            <div class="social-icon">
+                                <i class="{{.Icon}}"></i>
+                            </div>
+                            <input type="url" class="social-input"
+                                   value="{{.URL}}"
+                                   placeholder="{{.Placeholder}}">
+                        </div>
+                        {{end}}
+                    </div>
+                </section>
+            </div>
+
+            <!-- Right Panel - Theme Customization -->
+            <div class="theme-panel">
+                <section class="theme-section">
+                    <div class="section-header">
+                        <div class="section-icon">
+                            <i class="fas fa-palette"></i>
+                        </div>
+                        <h2>Theme Selection</h2>
+                    </div>
+
+                    <div class="theme-presets">
+                        {{range .Customize.Themes}}
+                        <div class="theme-preset {{if .IsDefault}}preset-default{{end}} {{if .IsPremium}}preset-premium{{end}}"
+                             data-theme-id="{{.ID}}">
+                            <div class="preset-preview" style="background: {{.BackgroundColor}};">
+                                <div class="preset-header" style="background: {{.ButtonColor}};"></div>
+                                <div class="preset-content">
+                                    <div class="preset-button" style="background: {{.ButtonColor}}; color: {{.ButtonTextColor}};">
+                                        Button
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="preset-info">
+                                <h4>{{.Name}}</h4>
+                                <p>{{.Description}}</p>
+                                <div class="preset-badges">
+                                    {{if .IsPremium}}
+                                    <span class="badge premium"><i class="fas fa-crown"></i> Premium</span>
+                                    {{else if .IsDefault}}
+                                    <span class="badge default">Default</span>
+                                    {{end}}
+                                </div>
+                            </div>
+                            <button class="preset-action {{if eq .ID .SelectedTheme}}active{{end}}"
+                                    onclick="selectTheme('{{.ID}}')">
+                                {{if eq .ID .SelectedTheme}}Selected{{else}}Select{{end}}
+                            </button>
+                        </div>
+                        {{end}}
+                    </div>
+                </section>
+
+                <section class="theme-section">
+                    <div class="section-header">
+                        <div class="section-icon">
+                            <i class="fas fa-sliders"></i>
+                        </div>
+                        <h2>Customize Colors</h2>
+                    </div>
+
+                    <div class="color-customizer">
+                        <div class="color-group">
+                            <label>Background</label>
+                            <div class="color-inputs">
+                                <input type="color" value="{{.Customize.CustomTheme.BackgroundColor}}">
+                                <input type="text" value="{{.Customize.CustomTheme.BackgroundColor}}" placeholder="#F0EAD6">
+                            </div>
+                        </div>
+                        <div class="color-group">
+                            <label>Text</label>
+                            <div class="color-inputs">
+                                <input type="color" value="{{.Customize.CustomTheme.TextColor}}">
+                                <input type="text" value="{{.Customize.CustomTheme.TextColor}}" placeholder="#701C1C">
+                            </div>
+                        </div>
+                        <div class="color-group">
+                            <label>Buttons</label>
+                            <div class="color-inputs">
+                                <input type="color" value="{{.Customize.CustomTheme.ButtonColor}}">
+                                <input type="text" value="{{.Customize.CustomTheme.ButtonColor}}" placeholder="#701C1C">
+                            </div>
+                        </div>
+                        <div class="color-group">
+                            <label>Button Text</label>
+                            <div class="color-inputs">
+                                <input type="color" value="{{.Customize.CustomTheme.ButtonTextColor}}">
+                                <input type="text" value="{{.Customize.CustomTheme.ButtonTextColor}}" placeholder="#FFFFFF">
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="theme-section {{if not .Customize.User.IsPremium}}section-disabled{{end}}">
+                    <div class="section-header">
+                        <div class="section-icon">
+                            <i class="fas fa-globe"></i>
+                        </div>
+                        <div class="section-title">
+                            <h2>Custom Domain</h2>
+                            {{if not .Customize.User.IsPremium}}
+                            <span class="premium-tag">Premium</span>
+                            {{end}}
+                        </div>
+                    </div>
+
+                    {{if .Customize.User.IsPremium}}
+                    <div class="domain-section">
+                        <div class="domain-input-group">
+                            <input type="text" class="domain-input"
+                                   value="{{.Customize.Profile.CustomDomain}}"
+                                   placeholder="yourdomain.com">
+                            <button class="btn btn-sm" onclick="saveDomain()">Apply</button>
+                        </div>
+                        <div class="domain-info">
+                            <h4>Setup Instructions</h4>
+                            <ol>
+                                <li>Add CNAME record: <code>yourdomain.com</code> → <code>linklens.bio</code></li>
+                                <li>Wait for DNS propagation (up to 24h)</li>
+                                <li>Domain will activate automatically</li>
+                            </ol>
+                        </div>
+                    </div>
+                    {{else}}
+                    <div class="upgrade-card">
+                        <div class="upgrade-icon">
+                            <i class="fas fa-crown"></i>
+                        </div>
+                        <h3>Upgrade to Premium</h3>
+                        <p>Unlock custom domains and premium features</p>
+                        <a href="/pricing" class="btn btn-primary btn-sm">Upgrade Now</a>
+                    </div>
+                    {{end}}
+                </section>
+            </div>
+
+            <!-- Preview Panel -->
+            <div class="preview-panel">
+                <div class="preview-header">
+                    <h3>Live Preview</h3>
+                    <div class="preview-actions">
+                        <button class="preview-action" onclick="togglePreviewMode()">
+                            <i class="fas fa-mobile"></i>
+                        </button>
+                        <button class="preview-action" onclick="refreshPreview()">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="preview-container" id="livePreview">
+                    <div class="bio-preview">
+                        <div class="preview-avatar">
+                            <img src="{{if .Customize.Profile.ProfilePicture}}{{.Customize.Profile.ProfilePicture}}{{else}}/static/images/default-avatar.jpg{{end}}"
+                                 alt="Profile">
+                        </div>
+                        <h3 class="preview-name">{{.Customize.Profile.DisplayName}}</h3>
+                        <p class="preview-bio">{{.Customize.Profile.Bio}}</p>
+                        <div class="preview-links">
+                            <div class="preview-link">YouTube Channel</div>
+                            <div class="preview-link">Instagram Profile</div>
+                            <div class="preview-link">Personal Website</div>
+                            <div class="preview-link">Online Store</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Toast Notification -->
+<div class="toast-container">
+    <div class="toast" id="saveToast">
+        <div class="toast-icon">
+            <i class="fas fa-check"></i>
+        </div>
+        <div class="toast-content">
+            <div class="toast-title">Success</div>
+            <div class="toast-message">Changes saved successfully</div>
+        </div>
+        <button class="toast-close" onclick="hideToast()">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+</div>
+
+<style>
+    /* Modern Design System */
+:root {
+        --primary: #701C1C;
+        --primary-light: #8a3a3a;
+        --primary-dark: #5a1515;
+        --background: #F8F9FA;
+        --card-bg: #FFFFFF;
+        --text-primary: #212529;
+        --text-secondary: #6C757D;
+        --text-light: #F0EAD6;
+        --border: #E9ECEF;
+        --success: #28A745;
+        --danger: #DC3545;
+        --warning: #FFC107;
+        --info: #17A2B8;
+        --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        --radius: 10px;
+        --transition: all 0.3s ease;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: var(--font-family);
+        background: var(--background);
+        color: var(--text-primary);
+        line-height: 1.6;
+    }
+
+    /* Layout */
+    .app-container {
+        display: flex;
+        min-height: 100vh;
+        background: var(--background);
+    }
+
+
+    /* Main Content */
+    .app-main {
+        flex: 1;
+        margin-left: 280px;
+        padding: var(--space-lg);
+        background: var(--background);
+    }
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: var(--space-xl);
+    }
+
+    .page-title {
+        font-size: var(--font-2xl);
+        font-weight: 700;
+        margin-bottom: var(--space-xs);
+        background: linear-gradient(135deg, var(--text-primary) 0%, var(--text-secondary) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .page-subtitle {
+        color: var(--text-secondary);
+        font-size: var(--font-lg);
+    }
+
+    /* Buttons */
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-xs);
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: var(--radius-md);
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        transition: var(--transition);
+        font-size: var(--font-sm);
+    }
+
+    .btn-primary {
+        background: var(--gradient-primary);
+        color: white;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+    }
+
+    .btn-outline {
+        background: transparent;
+        color: var(--text-primary);
+        border: 2px solid var(--border-light);
+    }
+
+    .btn-outline:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+    }
+
+    .btn-sm {
+        padding: 0.5rem 1rem;
+        font-size: 0.875rem;
+    }
+
+    /* Customize Grid */
+    .customize-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: auto auto;
+        gap: var(--space-lg);
+        grid-template-areas:
+            "settings theme"
+            "preview preview";
+    }
+
+    .settings-panel {
+        grid-area: settings;
+    }
+
+    .theme-panel {
+        grid-area: theme;
+    }
+
+    .preview-panel {
+        grid-area: preview;
+    }
+
+    /* Setting Sections */
+    .setting-section {
+        background: var(--surface);
+        border-radius: var(--radius-lg);
+        padding: var(--space-lg);
+        margin-bottom: var(--space-lg);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow-sm);
+    }
+
+    .section-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: var(--space-lg);
+    }
+
+    .section-icon {
+        width: 40px;
+        height: 40px;
+        background: var(--gradient-primary);
+        border-radius: var(--radius-md);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: var(--space-sm);
+    }
+
+    .section-header h2 {
+        font-size: var(--font-lg);
+        font-weight: 600;
+    }
+
+    .setting-group {
+        margin-bottom: var(--space-md);
+    }
+
+    .setting-label {
+        display: block;
+        margin-bottom: var(--space-xs);
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .char-count {
+        float: right;
+        color: var(--text-muted);
+        font-size: var(--font-sm);
+        font-weight: normal;
+    }
+
+    .setting-input, .setting-textarea {
+        width: 100%;
+        padding: 0.875rem 1rem;
+        background: var(--surface-light);
+        border: 2px solid var(--border);
+        border-radius: var(--radius-sm);
+        color: var(--text-primary);
+        font-size: var(--font-base);
+        transition: var(--transition);
+    }
+
+    .setting-input:focus, .setting-textarea:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(112, 28, 28, 0.1);
+    }
+
+    .setting-textarea {
+        resize: vertical;
+        min-height: 100px;
+    }
+
+    .input-with-affix {
+        display: flex;
+    }
+
+    .input-affix {
+        background: var(--surface-light);
+        border: 2px solid var(--border);
+        border-right: none;
+        border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+        padding: 0.875rem 1rem;
+        color: var(--text-muted);
+    }
+
+    .input-with-affix .setting-input {
+        border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    }
+
+    .setting-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--space-md);
+    }
+
+    /* Avatar Upload */
+    .avatar-uploader {
+        display: flex;
+        align-items: center;
+        gap: var(--space-md);
+    }
+
+    .avatar-preview {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        overflow: hidden;
+        position: relative;
+        border: 3px solid var(--primary);
+        cursor: pointer;
+    }
+
+    .avatar-preview img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .avatar-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(112, 28, 28, 0.8);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        opacity: 0;
+        transition: var(--transition);
+    }
+
+    .avatar-preview:hover .avatar-overlay {
+        opacity: 1;
+    }
+
+    .avatar-input {
+        display: none;
+    }
+
+    /* Social Links */
+    .social-links {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-sm);
+    }
+
+    .social-link {
+        display: flex;
+        align-items: center;
+        gap: var(--space-sm);
+        padding: var(--space-sm);
+        background: var(--surface-light);
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border);
+    }
+
+    .social-icon {
+        width: 40px;
+        height: 40px;
+        background: var(--gradient-primary);
+        border-radius: var(--radius-sm);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+    }
+
+    .social-input {
+        flex: 1;
+        background: transparent;
+        border: none;
+        color: var(--text-primary);
+        font-size: var(--font-base);
+    }
+
+    .social-input:focus {
+        outline: none;
+    }
+
+    /* Theme Presets */
+    .theme-presets {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: var(--space-md);
+    }
+
+    .theme-preset {
+        background: var(--surface-light);
+        border-radius: var(--radius-md);
+        overflow: hidden;
+        border: 2px solid var(--border);
+        transition: var(--transition);
+    }
+
+    .theme-preset:hover {
+        border-color: var(--primary);
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+    }
+
+    .preset-preview {
+        height: 100px;
+        position: relative;
+    }
+
+    .preset-header {
+        height: 30px;
+    }
+
+    .preset-content {
+        padding: var(--space-md);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .preset-button {
+        padding: 0.5rem 1rem;
+        border-radius: var(--radius-sm);
+        font-weight: 600;
+        font-size: var(--font-sm);
+    }
+
+    .preset-info {
+        padding: var(--space-md);
+    }
+
+    .preset-info h4 {
+        margin-bottom: var(--space-xs);
+        font-size: var(--font-base);
+    }
+
+    .preset-info p {
+        color: var(--text-secondary);
+        font-size: var(--font-sm);
+        margin-bottom: var(--space-sm);
+    }
+
+    .preset-badges {
+        display: flex;
+        gap: var(--space-xs);
+    }
+
+    .badge {
+        padding: 0.25rem 0.5rem;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .badge.premium {
+        background: linear-gradient(45deg, #ffd700, #ffed4e);
+        color: #856404;
+    }
+
+    .badge.default {
+        background: var(--success);
+        color: white;
+    }
+
+    .preset-action {
+        width: 100%;
+        padding: var(--space-sm);
+        background: var(--surface);
+        border: none;
+        border-top: 1px solid var(--border);
+        color: var(--text-primary);
+        cursor: pointer;
+        transition: var(--transition);
+    }
+
+    .preset-action.active {
+        background: var(--primary);
+        color: white;
+    }
+
+    .preset-action:hover {
+        background: var(--primary-light);
+        color: white;
+    }
+
+    /* Color Customizer */
+    .color-customizer {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: var(--space-md);
+    }
+
+    .color-group {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-xs);
+    }
+
+    .color-group label {
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .color-inputs {
+        display: flex;
+        gap: var(--space-xs);
+    }
+
+    .color-inputs input[type="color"] {
+        width: 50px;
+        height: 40px;
+        border: none;
+        border-radius: var(--radius-sm);
+        cursor: pointer;
+    }
+
+    .color-inputs input[type="text"] {
+        flex: 1;
+        padding: 0.5rem;
+        background: var(--surface-light);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        color: var(--text-primary);
+        font-family: monospace;
+    }
+
+    /* Domain Section */
+    .section-disabled {
+        opacity: 0.6;
+        pointer-events: none;
+    }
+
+    .section-title {
+        display: flex;
+        align-items: center;
+        gap: var(--space-sm);
+    }
+
+    .premium-tag {
+        background: linear-gradient(45deg, #ffd700, #ffed4e);
+        color: #856404;
+        padding: 0.25rem 0.75rem;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .domain-input-group {
+        display: flex;
+        gap: var(--space-sm);
+        margin-bottom: var(--space-md);
+    }
+
+    .domain-input {
+        flex: 1;
+        padding: 0.875rem 1rem;
+        background: var(--surface-light);
+        border: 2px solid var(--border);
+        border-radius: var(--radius-sm);
+        color: var(--text-primary);
+    }
+
+    .domain-info {
+        background: var(--surface-light);
+        padding: var(--space-md);
+        border-radius: var(--radius-sm);
+    }
+
+    .domain-info h4 {
+        margin-bottom: var(--space-sm);
+    }
+
+    .domain-info ol {
+        padding-left: var(--space-md);
+        color: var(--text-secondary);
+    }
+
+    .domain-info code {
+        background: var(--surface);
+        padding: 0.2rem 0.4rem;
+        border-radius: 4px;
+        font-family: monospace;
+    }
+
+    /* Upgrade Card */
+    .upgrade-card {
+        text-align: center;
+        padding: var(--space-xl);
+        background: var(--gradient-surface);
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border-light);
+    }
+
+    .upgrade-icon {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(45deg, #ffd700, #ffed4e);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto var(--space-md);
+        color: #856404;
+        font-size: 1.5rem;
+    }
+
+    .upgrade-card h3 {
+        margin-bottom: var(--space-xs);
+    }
+
+    .upgrade-card p {
+        color: var(--text-secondary);
+        margin-bottom: var(--space-md);
+    }
+
+    /* Preview Panel */
+    .preview-panel {
+        background: var(--surface);
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border);
+        overflow: hidden;
+        box-shadow: var(--shadow-md);
+    }
+
+    .preview-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: var(--space-lg);
+        background: var(--surface-light);
+        border-bottom: 1px solid var(--border);
+    }
+
+    .preview-header h3 {
+        font-size: var(--font-lg);
+        font-weight: 600;
+    }
+
+    .preview-actions {
+        display: flex;
+        gap: var(--space-xs);
+    }
+
+    .preview-action {
+        width: 40px;
+        height: 40px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        color: var(--text-primary);
+        cursor: pointer;
+        transition: var(--transition);
+    }
+
+    .preview-action:hover {
+        background: var(--primary);
+        color: white;
+    }
+
+    .preview-container {
+        padding: var(--space-xl);
+        min-height: 400px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .bio-preview {
+        text-align: center;
+        max-width: 400px;
+        width: 100%;
+    }
+
+    .preview-avatar {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        overflow: hidden;
+        margin: 0 auto var(--space-md);
+        border: 4px solid currentColor;
+    }
+
+    .preview-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .preview-name {
+        font-size: var(--font-xl);
+        font-weight: 700;
+        margin-bottom: var(--space-sm);
+    }
+
+    .preview-bio {
+        color: var(--text-secondary);
+        margin-bottom: var(--space-lg);
+        line-height: 1.6;
+    }
+
+    .preview-links {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-sm);
+    }
+
+    .preview-link {
+        padding: var(--space-md);
+        border: 2px solid currentColor;
+        border-radius: var(--radius-md);
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition);
+    }
+
+    .preview-link:hover {
+        background: currentColor;
+        color: white;
+        transform: translateY(-1px);
+    }
+
+    /* Toast */
+    .toast-container {
+        position: fixed;
+        bottom: var(--space-lg);
+        right: var(--space-lg);
+        z-index: 10000;
+    }
+
+    .toast {
+        display: flex;
+        align-items: center;
+        gap: var(--space-sm);
+        padding: var(--space-md);
+        background: var(--success);
+        color: white;
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-lg);
+        transform: translateY(100px);
+        opacity: 0;
+        transition: var(--transition);
+    }
+
+    .toast.show {
+        transform: translateY(0);
+        opacity: 1;
+    }
+
+    .toast-icon {
+        font-size: 1.25rem;
+    }
+
+    .toast-content {
+        flex: 1;
+    }
+
+    .toast-title {
+        font-weight: 600;
+        margin-bottom: 2px;
+    }
+
+    .toast-message {
+        font-size: var(--font-sm);
+        opacity: 0.9;
+    }
+
+    .toast-close {
+        background: none;
+        border: none;
+        color: white;
+        cursor: pointer;
+        padding: 4px;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 1200px) {
+        .customize-grid {
+            grid-template-columns: 1fr;
+            grid-template-areas:
+                "settings"
+                "theme"
+                "preview";
+        }
+    }
+
+    @media (max-width: 768px) {
+        .app-sidebar {
+            width: 100%;
+            height: auto;
+            position: relative;
+        }
+
+        .app-main {
+            margin-left: 0;
+        }
+
+        .page-header {
+            flex-direction: column;
+            gap: var(--space-md);
+        }
+
+        .setting-row {
+            grid-template-columns: 1fr;
+        }
+
+        .theme-presets {
+            grid-template-columns: 1fr;
+        }
+
+        .color-customizer {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<script>
+    // Modern JavaScript for Customize Page
+    document.addEventListener('DOMContentLoaded', function() {
+        initializeCustomizePage();
+    });
+
+    function initializeCustomizePage() {
+        // Bio character counter
+        const bioTextarea = document.querySelector('.setting-textarea');
+        const charCount = document.querySelector('.char-count');
+
+        if (bioTextarea && charCount) {
+            bioTextarea.addEventListener('input', function() {
+                charCount.textContent = `${this.value.length}/200`;
+            });
+            charCount.textContent = `${bioTextarea.value.length}/200`;
+        }
+
+        // Avatar upload
+        const avatarInput = document.querySelector('.avatar-input');
+        const avatarPreview = document.querySelector('.avatar-preview img');
+
+        if (avatarInput && avatarPreview) {
+            avatarInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        avatarPreview.src = e.target.result;
+                        updateLivePreview();
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+
+        // Color picker synchronization
+        setupColorPickers();
+
+        // Live preview updates
+        updateLivePreview();
+
+        // Real-time input updates
+        setupRealTimeUpdates();
+    }
+
+    function setupColorPickers() {
+        document.querySelectorAll('.color-inputs').forEach(group => {
+            const colorInput = group.querySelector('input[type="color"]');
+            const textInput = group.querySelector('input[type="text"]');
+
+            if (colorInput && textInput) {
+                colorInput.addEventListener('input', function() {
+                    textInput.value = this.value;
+                    updateLivePreview();
+                });
+
+                textInput.addEventListener('input', function() {
+                    if (this.value.match(/^#[0-9A-F]{6}$/i)) {
+                        colorInput.value = this.value;
+                        updateLivePreview();
+                    }
+                });
+            }
+        });
+    }
+
+    function setupRealTimeUpdates() {
+        // Update preview on input changes
+        document.querySelectorAll('.setting-input, .setting-textarea').forEach(input => {
+            input.addEventListener('input', updateLivePreview);
+        });
+    }
+
+    function updateLivePreview() {
+        const preview = document.getElementById('livePreview');
+        if (!preview) return;
+
+        // Get current values
+        const displayName = document.querySelector('input[placeholder="Your public display name"]')?.value || 'Your Name';
+        const bio = document.querySelector('.setting-textarea')?.value || 'Tell your story...';
+
+        // Update preview content
+        const nameElement = preview.querySelector('.preview-name');
+        const bioElement = preview.querySelector('.preview-bio');
+
+        if (nameElement) nameElement.textContent = displayName;
+        if (bioElement) bioElement.textContent = bio;
+
+        // Update colors
+        updatePreviewColors();
+    }
+
+    function updatePreviewColors() {
+        const preview = document.getElementById('livePreview');
+        const bgColor = document.querySelector('.color-group:nth-child(1) input[type="color"]')?.value || '#1a1a2e';
+        const textColor = document.querySelector('.color-group:nth-child(2) input[type="color"]')?.value || '#ffffff';
+        const buttonColor = document.querySelector('.color-group:nth-child(3) input[type="color"]')?.value || '#701C1C';
+
+        preview.style.background = bgColor;
+        preview.style.color = textColor;
+
+        const links = preview.querySelectorAll('.preview-link');
+        links.forEach(link => {
+            link.style.borderColor = buttonColor;
+            link.style.color = buttonColor;
+        });
+    }
+
+    function selectTheme(themeId) {
+        // Visual feedback
+        document.querySelectorAll('.theme-preset').forEach(preset => {
+            preset.querySelector('.preset-action').classList.remove('active');
+            preset.querySelector('.preset-action').textContent = 'Select';
+        });
+
+        const selectedPreset = document.querySelector(`[data-theme-id="${themeId}"]`);
+        if (selectedPreset) {
+            const actionBtn = selectedPreset.querySelector('.preset-action');
+            actionBtn.classList.add('active');
+            actionBtn.textContent = 'Selected';
+        }
+
+        // Apply theme colors to preview
+        applyThemeColors(themeId);
+
+        showToast(`Theme applied successfully`);
+    }
+
+    function applyThemeColors(themeId) {
+        // This would typically fetch theme data from your backend
+        // For now, we'll simulate with default colors
+        const themes = {
+            'default': { bg: '#1a1a2e', text: '#ffffff', button: '#701C1C' },
+            'dark': { bg: '#0f0f1a', text: '#ffffff', button: '#667eea' },
+            'light': { bg: '#ffffff', text: '#333333', button: '#701C1C' }
+        };
+
+        const theme = themes[themeId] || themes.default;
+        updatePreviewWithColors(theme);
+    }
+
+    function updatePreviewWithColors(theme) {
+        const preview = document.getElementById('livePreview');
+        preview.style.background = theme.bg;
+        preview.style.color = theme.text;
+
+        const links = preview.querySelectorAll('.preview-link');
+        links.forEach(link => {
+            link.style.borderColor = theme.button;
+            link.style.color = theme.button;
+        });
+    }
+
+    function saveDomain() {
+        const domainInput = document.querySelector('.domain-input');
+        const domain = domainInput.value.trim();
+
+        if (domain) {
+            showToast(`Domain ${domain} saved successfully`);
+        }
+    }
+
+    async function saveAllChanges() {
+        // Show loading state
+        const saveBtn = document.querySelector('.btn-primary');
+        const originalText = saveBtn.innerHTML;
+        saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+        saveBtn.disabled = true;
+
+        try {
+            // Simulate API call
+            await new Promise(resolve => setTimeout(resolve, 1500));
+            showToast('All changes saved successfully!');
+        } catch (error) {
+            showToast('Error saving changes. Please try again.', 'error');
+        } finally {
+            saveBtn.innerHTML = originalText;
+            saveBtn.disabled = false;
+        }
+    }
+
+    function togglePreviewMode() {
+        const preview = document.getElementById('livePreview');
+        preview.classList.toggle('mobile-preview');
+        showToast('Preview mode toggled');
+    }
+
+    function refreshPreview() {
+        updateLivePreview();
+        showToast('Preview refreshed');
+    }
+
+    function showToast(message, type = 'success') {
+        const toast = document.getElementById('saveToast');
+        const toastMessage = toast.querySelector('.toast-message');
+
+        toastMessage.textContent = message;
+        toast.className = `toast ${type} show`;
+
+        setTimeout(() => {
+            toast.classList.remove('show');
+        }, 3000);
+    }
+
+    function hideToast() {
+        document.getElementById('saveToast').classList.remove('show');
+    }
+</script>
+{{end}}

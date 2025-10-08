@@ -58,13 +58,17 @@
             <p>Don't have an account? <a href="/register" class="text-link">Sign up</a></p>
         </div>
 
-        <form class="login-form" action="/login" method="POST">
+        <form class="login-form" action="/login" method="POST" novalidate autocomplete="off">
+            <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
             <div class="form-grid">
                 <div class="input-group">
                     <label for="email">Email or Username</label>
+                    {{with .Form.FieldErrors.email_username}}
+                                 <label class="has-text-danger">{{.}}</label>
+                    {{end}}
                     <div class="input-with-icon">
                         <i class="fas fa-user"></i>
-                        <input type="text" id="email" name="email" required placeholder="Enter your email or username">
+                        <input type="text" id="email" name="email_username" value="{{.Form.EmailUsername}}" required placeholder="Enter your email or username">
                     </div>
                 </div>
 
@@ -73,9 +77,12 @@
                         <label for="password">Password</label>
                         <a href="/forgot-password" class="forgot-password">Forgot password?</a>
                     </div>
+                     {{with .Form.FieldErrors.password}}
+                                 <label class="has-text-danger">{{.}}</label>
+                     {{end}}
                     <div class="input-with-icon">
                         <i class="fas fa-lock"></i>
-                        <input type="password" id="password" name="password" required placeholder="Enter your password">
+                        <input type="password" id="password" name="password" value="{{.Form.Password}}" required placeholder="Enter your password">
                         <button type="button" class="toggle-password" aria-label="Show password">
                             <i class="fas fa-eye"></i>
                         </button>
@@ -666,17 +673,6 @@
                 passwordField.setAttribute('type', type);
 
                 this.innerHTML = type === 'password' ? '<i class="fas fa-eye"></i>' : '<i class="fas fa-eye-slash"></i>';
-            });
-        }
-
-        // Form validation
-        const form = document.querySelector('.login-form');
-
-        if (form) {
-            form.addEventListener('submit', function(e) {
-                e.preventDefault();
-                // Add your form submission logic here
-                alert('Login form would be submitted to your Go backend!');
             });
         }
 

@@ -44,6 +44,28 @@
 
     <script src="/static/js/script.js"></script>
 
+ <script src="https://cdn.jsdelivr.net/npm/bulma-toast@2.3.2/dist/bulma-toast.min.js"></script>
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const flashMessage = {{if .Flash | printf "%q" }}{{.Flash}}{{else}}null{{end}};
+        console.log("Flash Message:", flashMessage); // Debugging output
+
+        if (flashMessage) {
+            bulmaToast.toast({
+                message: flashMessage,
+                type: "is-success",
+                duration: 3000,
+                position: "top-right",
+                dismissible: true,
+                animate: { in: 'fadeIn', out: 'fadeOut' },
+                style: {
+                    zIndex: 1050,
+                }
+            });
+        }
+    });
+    </script>
+
 </body>
 </html>
 {{end}}

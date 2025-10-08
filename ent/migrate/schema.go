@@ -56,15 +56,16 @@ var (
 	// LinksColumns holds the columns for the "links" table.
 	LinksColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
-		{Name: "title", Type: field.TypeString},
+		{Name: "title", Type: field.TypeString, Size: 100},
 		{Name: "url", Type: field.TypeString},
-		{Name: "icon", Type: field.TypeString, Nullable: true},
+		{Name: "description", Type: field.TypeString, Nullable: true, Size: 200},
+		{Name: "icon", Type: field.TypeString, Nullable: true, Size: 50},
 		{Name: "order", Type: field.TypeInt, Default: 0},
-		{Name: "clicks_count", Type: field.TypeInt, Default: 0},
+		{Name: "click_count", Type: field.TypeInt, Default: 0},
+		{Name: "status", Type: field.TypeEnum, Enums: []string{"active", "inactive", "archived"}, Default: "active"},
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "updated_at", Type: field.TypeTime},
-		{Name: "status", Type: field.TypeEnum, Enums: []string{"active", "inactive", "archived"}, Default: "active"},
-		{Name: "profile_links", Type: field.TypeInt},
+		{Name: "profile_links", Type: field.TypeInt, Nullable: true},
 		{Name: "user_links", Type: field.TypeInt},
 	}
 	// LinksTable holds the schema information for the "links" table.
@@ -75,13 +76,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "links_profiles_links",
-				Columns:    []*schema.Column{LinksColumns[9]},
+				Columns:    []*schema.Column{LinksColumns[10]},
 				RefColumns: []*schema.Column{ProfilesColumns[0]},
-				OnDelete:   schema.NoAction,
+				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "links_users_links",
-				Columns:    []*schema.Column{LinksColumns[10]},
+				Columns:    []*schema.Column{LinksColumns[11]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -90,12 +91,12 @@ var (
 			{
 				Name:    "link_order",
 				Unique:  false,
-				Columns: []*schema.Column{LinksColumns[4]},
+				Columns: []*schema.Column{LinksColumns[5]},
 			},
 			{
 				Name:    "link_status",
 				Unique:  false,
-				Columns: []*schema.Column{LinksColumns[8]},
+				Columns: []*schema.Column{LinksColumns[7]},
 			},
 		},
 	}
@@ -108,7 +109,10 @@ var (
 		{Name: "theme", Type: field.TypeString, Default: "default"},
 		{Name: "uses_custom_domain", Type: field.TypeBool, Default: false},
 		{Name: "custom_domain", Type: field.TypeString, Unique: true, Nullable: true},
+		{Name: "website", Type: field.TypeString, Unique: true, Nullable: true},
+		{Name: "location", Type: field.TypeString, Unique: true, Nullable: true},
 		{Name: "clicks_count", Type: field.TypeInt, Default: 0},
+		{Name: "views", Type: field.TypeInt, Default: 0},
 		{Name: "user_profile", Type: field.TypeInt, Unique: true, Nullable: true},
 	}
 	// ProfilesTable holds the schema information for the "profiles" table.
@@ -119,7 +123,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "profiles_users_profile",
-				Columns:    []*schema.Column{ProfilesColumns[8]},
+				Columns:    []*schema.Column{ProfilesColumns[11]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -196,9 +200,12 @@ var (
 		{Name: "create_time", Type: field.TypeTime},
 		{Name: "update_time", Type: field.TypeTime},
 		{Name: "email", Type: field.TypeString, Unique: true},
-		{Name: "username", Type: field.TypeString, Unique: true},
-		{Name: "password", Type: field.TypeString},
+		{Name: "username", Type: field.TypeString, Unique: true, Nullable: true},
+		{Name: "password", Type: field.TypeString, Nullable: true},
 		{Name: "email_verified", Type: field.TypeBool, Default: false},
+		{Name: "is_premium", Type: field.TypeBool, Default: false},
+		{Name: "provider", Type: field.TypeString, Default: "local"},
+		{Name: "provider_id", Type: field.TypeString, Nullable: true},
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "updated_at", Type: field.TypeTime},
 		{Name: "last_login", Type: field.TypeTime, Nullable: true},
@@ -219,6 +226,11 @@ var (
 				Name:    "user_email",
 				Unique:  false,
 				Columns: []*schema.Column{UsersColumns[3]},
+			},
+			{
+				Name:    "user_provider_provider_id",
+				Unique:  false,
+				Columns: []*schema.Column{UsersColumns[8], UsersColumns[9]},
 			},
 		},
 	}

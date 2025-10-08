@@ -1,0 +1,47 @@
+{{define "sidebar"}}
+    <!-- Sidebar Navigation -->
+    <div class="dashboard-sidebar">
+        <div class="sidebar-header">
+            <a href="/" class="logo">
+                <span class="logo-icon">
+                    <svg width="20" height="20" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 6L20 6C23.3137 6 26 8.68629 26 12V20C26 23.3137 23.3137 26 20 26H12C8.68629 26 6 23.3137 6 20V12C6 8.68629 8.68629 6 12 6Z" fill="#701C1C"/>
+                        <path d="M12 12L16 16M16 16L12 20M16 16L20 20M16 16L20 12" stroke="#F0EAD6" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </span>
+                <span class="logo-text">LinkLens</span>
+            </a>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="/dashboard" class="nav-item active">
+                <i class="fas fa-tachometer-alt"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="/dashboard/links" class="nav-item">
+                <i class="fas fa-link"></i>
+                <span>Links</span>
+            </a>
+            <a href="/dashboard/appearance" class="nav-item">
+                <i class="fas fa-paint-brush"></i>
+                <span>Appearance</span>
+            </a>
+            <a href="/dashboard/analytics" class="nav-item">
+                <i class="fas fa-chart-line"></i>
+                <span>Analytics</span>
+            </a>
+            <a href="/dashboard/settings" class="nav-item">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </a>
+            <a class="nav-item" id="logoutButton">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+                <form action="/logout" method="POST" class="is-hidden">
+                    <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+                </form>
+            </a>
+        </nav>
+
+    </div>
+{{end}}

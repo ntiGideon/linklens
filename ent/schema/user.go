@@ -25,12 +25,20 @@ func (User) Fields() []ent.Field {
 			Unique().
 			NotEmpty().
 			Validate(emailValidator),
-		field.String("username").Unique().NotEmpty().Match(usernameRegex()),
+		field.String("username").
+			Unique().
+			NotEmpty().
+			Match(usernameRegex()).
+			Optional(),
 		field.String("password").
 			Sensitive().
-			NotEmpty(),
+			Optional(),
 		field.Bool("email_verified").
 			Default(false),
+		field.Bool("is_premium").
+			Default(false),
+		field.String("provider").Default("local"),
+		field.String("provider_id").Optional(),
 		field.Time("created_at").
 			Default(time.Now),
 		field.Time("updated_at").
@@ -60,6 +68,7 @@ func (User) Indexes() []ent.Index {
 	return []ent.Index{
 		index.Fields("username"),
 		index.Fields("email"),
+		index.Fields("provider", "provider_id"),
 	}
 }
 

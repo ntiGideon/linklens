@@ -27,8 +27,15 @@ func (Profile) Fields() []ent.Field {
 		field.String("custom_domain").
 			Optional().
 			Unique(),
+		field.String("website").
+			Optional().
+			Unique(),
+		field.String("location").
+			Optional().
+			Unique(),
 		field.Int("clicks_count").
 			Default(0),
+		field.Int("views").Default(0),
 	}
 }
 

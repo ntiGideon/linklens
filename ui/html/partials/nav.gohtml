@@ -21,7 +21,7 @@
         <div class="nav-center">
             <a href="#features" class="nav-link">
                 <span class="nav-icon"><i class="fas fa-star"></i></span>
-                <span class="nav-text">Features</span>
+                <span class="nav-text">Features Free</span>
             </a>
             <a href="#pricing" class="nav-link">
                 <span class="nav-icon"><i class="fas fa-tag"></i></span>
@@ -35,14 +35,20 @@
 
         <!-- Right side with auth buttons - modern style -->
         <div class="nav-actions">
-            <a href="/login" class="auth-btn login-btn">
-                <span class="btn-icon"><i class="fas fa-sign-in-alt"></i></span>
-                <span class="btn-text">Log in</span>
-            </a>
-            <a href="/register" class="auth-btn signup-btn">
-                <span class="btn-icon"><i class="fas fa-user-plus"></i></span>
-                <span class="btn-text">Sign up free</span>
-            </a>
+            {{ if .IsAuthenticated }}
+                <a href="/dashboard" class="auth-btn signup-btn">
+                    <span class="btn-text">Dashboard</span>
+                </a>
+            {{else}}
+                <a href="/login" class="auth-btn login-btn">
+                    <span class="btn-icon"><i class="fas fa-sign-in-alt"></i></span>
+                    <span class="btn-text">Login</span>
+                </a>
+                <a href="/signup" class="auth-btn signup-btn">
+                    <span class="btn-icon"><i class="fas fa-user-plus"></i></span>
+                    <span class="btn-text">Signup</span>
+                </a>
+            {{end}}
         </div>
 
         <!-- Mobile menu button -->
@@ -70,10 +76,17 @@
             <span>Examples</span>
         </a>
         <div class="mobile-auth-buttons">
-            <a href="/login" class="mobile-login-btn">Log in</a>
-            <a href="/signup" class="mobile-signup-btn">Sign up free</a>
+
+            {{ if .IsAuthenticated }}
+                 <a href="/login" class="mobile-login-btn">Login</a>
+                <a href="/signup" class="mobile-signup-btn">Signup</a>
+            {{else}}
+                <a href="/dashboard" class="mobile-signup-btn">Dashboard</a>
+            {{end}}
         </div>
     </div>
+
+    <div id="toastContainer"></div>
 </nav>
 
 <!-- Google Fonts import -->

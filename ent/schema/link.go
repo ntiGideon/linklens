@@ -5,6 +5,7 @@ import (
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
+	"errors"
 	"time"
 )
 
@@ -17,37 +18,48 @@ type Link struct {
 func (Link) Fields() []ent.Field {
 	return []ent.Field{
 		field.String("title").
-			NotEmpty(),
+			NotEmpty().
+			MaxLen(100),
 		field.String("url").
-			NotEmpty(),
+			NotEmpty().
+			Validate(func(s string) error {
+				// Basic URL validation
+				if len(s) == 0 {
+					return errors.New("URL cannot be empty")
+				}
+				return nil
+			}),
+		field.String("description").
+			Optional().
+			MaxLen(200),
 		field.String("icon").
-			Optional(),
+			Optional().
+			MaxLen(50),
 		field.Int("order").
 			Default(0),
-		field.Int("clicks_count").
+		field.Int("click_count").
 			Default(0),
+		field.Enum("status").
+			Values("active", "inactive", "archived").
+			Default("active"),
 		field.Time("created_at").
 			Default(time.Now),
 		field.Time("updated_at").
 			Default(time.Now).
 			UpdateDefault(time.Now),
-		field.Enum("status").
-			Values("active", "inactive", "archived").
-			Default("active"),
 	}
 }
 
 // Edges of the Link.
 func (Link) Edges() []ent.Edge {
 	return []ent.Edge{
-		edge.From("profile", Profile.Type).
-			Ref("links").
-			Unique().
-			Required(),
 		edge.From("user", User.Type).
 			Ref("links").
 			Unique().
 			Required(),
+		edge.From("profile", Profile.Type).
+			Ref("links").
+			Unique(),
 		edge.To("clicks", Click.Type),
 	}
 }

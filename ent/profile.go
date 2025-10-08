@@ -29,8 +29,14 @@ type Profile struct {
 	UsesCustomDomain bool `json:"uses_custom_domain,omitempty"`
 	// CustomDomain holds the value of the "custom_domain" field.
 	CustomDomain string `json:"custom_domain,omitempty"`
+	// Website holds the value of the "website" field.
+	Website string `json:"website,omitempty"`
+	// Location holds the value of the "location" field.
+	Location string `json:"location,omitempty"`
 	// ClicksCount holds the value of the "clicks_count" field.
 	ClicksCount int `json:"clicks_count,omitempty"`
+	// Views holds the value of the "views" field.
+	Views int `json:"views,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the ProfileQuery when eager-loading is set.
 	Edges        ProfileEdges `json:"edges"`
@@ -76,9 +82,9 @@ func (*Profile) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case profile.FieldUsesCustomDomain:
 			values[i] = new(sql.NullBool)
-		case profile.FieldID, profile.FieldClicksCount:
+		case profile.FieldID, profile.FieldClicksCount, profile.FieldViews:
 			values[i] = new(sql.NullInt64)
-		case profile.FieldDisplayName, profile.FieldBio, profile.FieldProfilePicture, profile.FieldTheme, profile.FieldCustomDomain:
+		case profile.FieldDisplayName, profile.FieldBio, profile.FieldProfilePicture, profile.FieldTheme, profile.FieldCustomDomain, profile.FieldWebsite, profile.FieldLocation:
 			values[i] = new(sql.NullString)
 		case profile.ForeignKeys[0]: // user_profile
 			values[i] = new(sql.NullInt64)
@@ -139,11 +145,29 @@ func (_m *Profile) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.CustomDomain = value.String
 			}
+		case profile.FieldWebsite:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field website", values[i])
+			} else if value.Valid {
+				_m.Website = value.String
+			}
+		case profile.FieldLocation:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field location", values[i])
+			} else if value.Valid {
+				_m.Location = value.String
+			}
 		case profile.FieldClicksCount:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field clicks_count", values[i])
 			} else if value.Valid {
 				_m.ClicksCount = int(value.Int64)
+			}
+		case profile.FieldViews:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field views", values[i])
+			} else if value.Valid {
+				_m.Views = int(value.Int64)
 			}
 		case profile.ForeignKeys[0]:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -216,8 +240,17 @@ func (_m *Profile) String() string {
 	builder.WriteString("custom_domain=")
 	builder.WriteString(_m.CustomDomain)
 	builder.WriteString(", ")
+	builder.WriteString("website=")
+	builder.WriteString(_m.Website)
+	builder.WriteString(", ")
+	builder.WriteString("location=")
+	builder.WriteString(_m.Location)
+	builder.WriteString(", ")
 	builder.WriteString("clicks_count=")
 	builder.WriteString(fmt.Sprintf("%v", _m.ClicksCount))
+	builder.WriteString(", ")
+	builder.WriteString("views=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Views))
 	builder.WriteByte(')')
 	return builder.String()
 }

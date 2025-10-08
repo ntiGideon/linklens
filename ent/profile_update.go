@@ -137,6 +137,46 @@ func (_u *ProfileUpdate) ClearCustomDomain() *ProfileUpdate {
 	return _u
 }
 
+// SetWebsite sets the "website" field.
+func (_u *ProfileUpdate) SetWebsite(v string) *ProfileUpdate {
+	_u.mutation.SetWebsite(v)
+	return _u
+}
+
+// SetNillableWebsite sets the "website" field if the given value is not nil.
+func (_u *ProfileUpdate) SetNillableWebsite(v *string) *ProfileUpdate {
+	if v != nil {
+		_u.SetWebsite(*v)
+	}
+	return _u
+}
+
+// ClearWebsite clears the value of the "website" field.
+func (_u *ProfileUpdate) ClearWebsite() *ProfileUpdate {
+	_u.mutation.ClearWebsite()
+	return _u
+}
+
+// SetLocation sets the "location" field.
+func (_u *ProfileUpdate) SetLocation(v string) *ProfileUpdate {
+	_u.mutation.SetLocation(v)
+	return _u
+}
+
+// SetNillableLocation sets the "location" field if the given value is not nil.
+func (_u *ProfileUpdate) SetNillableLocation(v *string) *ProfileUpdate {
+	if v != nil {
+		_u.SetLocation(*v)
+	}
+	return _u
+}
+
+// ClearLocation clears the value of the "location" field.
+func (_u *ProfileUpdate) ClearLocation() *ProfileUpdate {
+	_u.mutation.ClearLocation()
+	return _u
+}
+
 // SetClicksCount sets the "clicks_count" field.
 func (_u *ProfileUpdate) SetClicksCount(v int) *ProfileUpdate {
 	_u.mutation.ResetClicksCount()
@@ -155,6 +195,27 @@ func (_u *ProfileUpdate) SetNillableClicksCount(v *int) *ProfileUpdate {
 // AddClicksCount adds value to the "clicks_count" field.
 func (_u *ProfileUpdate) AddClicksCount(v int) *ProfileUpdate {
 	_u.mutation.AddClicksCount(v)
+	return _u
+}
+
+// SetViews sets the "views" field.
+func (_u *ProfileUpdate) SetViews(v int) *ProfileUpdate {
+	_u.mutation.ResetViews()
+	_u.mutation.SetViews(v)
+	return _u
+}
+
+// SetNillableViews sets the "views" field if the given value is not nil.
+func (_u *ProfileUpdate) SetNillableViews(v *int) *ProfileUpdate {
+	if v != nil {
+		_u.SetViews(*v)
+	}
+	return _u
+}
+
+// AddViews adds value to the "views" field.
+func (_u *ProfileUpdate) AddViews(v int) *ProfileUpdate {
+	_u.mutation.AddViews(v)
 	return _u
 }
 
@@ -290,11 +351,29 @@ func (_u *ProfileUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if _u.mutation.CustomDomainCleared() {
 		_spec.ClearField(profile.FieldCustomDomain, field.TypeString)
 	}
+	if value, ok := _u.mutation.Website(); ok {
+		_spec.SetField(profile.FieldWebsite, field.TypeString, value)
+	}
+	if _u.mutation.WebsiteCleared() {
+		_spec.ClearField(profile.FieldWebsite, field.TypeString)
+	}
+	if value, ok := _u.mutation.Location(); ok {
+		_spec.SetField(profile.FieldLocation, field.TypeString, value)
+	}
+	if _u.mutation.LocationCleared() {
+		_spec.ClearField(profile.FieldLocation, field.TypeString)
+	}
 	if value, ok := _u.mutation.ClicksCount(); ok {
 		_spec.SetField(profile.FieldClicksCount, field.TypeInt, value)
 	}
 	if value, ok := _u.mutation.AddedClicksCount(); ok {
 		_spec.AddField(profile.FieldClicksCount, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.Views(); ok {
+		_spec.SetField(profile.FieldViews, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedViews(); ok {
+		_spec.AddField(profile.FieldViews, field.TypeInt, value)
 	}
 	if _u.mutation.UserCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -498,6 +577,46 @@ func (_u *ProfileUpdateOne) ClearCustomDomain() *ProfileUpdateOne {
 	return _u
 }
 
+// SetWebsite sets the "website" field.
+func (_u *ProfileUpdateOne) SetWebsite(v string) *ProfileUpdateOne {
+	_u.mutation.SetWebsite(v)
+	return _u
+}
+
+// SetNillableWebsite sets the "website" field if the given value is not nil.
+func (_u *ProfileUpdateOne) SetNillableWebsite(v *string) *ProfileUpdateOne {
+	if v != nil {
+		_u.SetWebsite(*v)
+	}
+	return _u
+}
+
+// ClearWebsite clears the value of the "website" field.
+func (_u *ProfileUpdateOne) ClearWebsite() *ProfileUpdateOne {
+	_u.mutation.ClearWebsite()
+	return _u
+}
+
+// SetLocation sets the "location" field.
+func (_u *ProfileUpdateOne) SetLocation(v string) *ProfileUpdateOne {
+	_u.mutation.SetLocation(v)
+	return _u
+}
+
+// SetNillableLocation sets the "location" field if the given value is not nil.
+func (_u *ProfileUpdateOne) SetNillableLocation(v *string) *ProfileUpdateOne {
+	if v != nil {
+		_u.SetLocation(*v)
+	}
+	return _u
+}
+
+// ClearLocation clears the value of the "location" field.
+func (_u *ProfileUpdateOne) ClearLocation() *ProfileUpdateOne {
+	_u.mutation.ClearLocation()
+	return _u
+}
+
 // SetClicksCount sets the "clicks_count" field.
 func (_u *ProfileUpdateOne) SetClicksCount(v int) *ProfileUpdateOne {
 	_u.mutation.ResetClicksCount()
@@ -516,6 +635,27 @@ func (_u *ProfileUpdateOne) SetNillableClicksCount(v *int) *ProfileUpdateOne {
 // AddClicksCount adds value to the "clicks_count" field.
 func (_u *ProfileUpdateOne) AddClicksCount(v int) *ProfileUpdateOne {
 	_u.mutation.AddClicksCount(v)
+	return _u
+}
+
+// SetViews sets the "views" field.
+func (_u *ProfileUpdateOne) SetViews(v int) *ProfileUpdateOne {
+	_u.mutation.ResetViews()
+	_u.mutation.SetViews(v)
+	return _u
+}
+
+// SetNillableViews sets the "views" field if the given value is not nil.
+func (_u *ProfileUpdateOne) SetNillableViews(v *int) *ProfileUpdateOne {
+	if v != nil {
+		_u.SetViews(*v)
+	}
+	return _u
+}
+
+// AddViews adds value to the "views" field.
+func (_u *ProfileUpdateOne) AddViews(v int) *ProfileUpdateOne {
+	_u.mutation.AddViews(v)
 	return _u
 }
 
@@ -681,11 +821,29 @@ func (_u *ProfileUpdateOne) sqlSave(ctx context.Context) (_node *Profile, err er
 	if _u.mutation.CustomDomainCleared() {
 		_spec.ClearField(profile.FieldCustomDomain, field.TypeString)
 	}
+	if value, ok := _u.mutation.Website(); ok {
+		_spec.SetField(profile.FieldWebsite, field.TypeString, value)
+	}
+	if _u.mutation.WebsiteCleared() {
+		_spec.ClearField(profile.FieldWebsite, field.TypeString)
+	}
+	if value, ok := _u.mutation.Location(); ok {
+		_spec.SetField(profile.FieldLocation, field.TypeString, value)
+	}
+	if _u.mutation.LocationCleared() {
+		_spec.ClearField(profile.FieldLocation, field.TypeString)
+	}
 	if value, ok := _u.mutation.ClicksCount(); ok {
 		_spec.SetField(profile.FieldClicksCount, field.TypeInt, value)
 	}
 	if value, ok := _u.mutation.AddedClicksCount(); ok {
 		_spec.AddField(profile.FieldClicksCount, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.Views(); ok {
+		_spec.SetField(profile.FieldViews, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedViews(); ok {
+		_spec.AddField(profile.FieldViews, field.TypeInt, value)
 	}
 	if _u.mutation.UserCleared() {
 		edge := &sqlgraph.EdgeSpec{

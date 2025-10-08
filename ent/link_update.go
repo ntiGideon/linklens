@@ -59,6 +59,26 @@ func (_u *LinkUpdate) SetNillableURL(v *string) *LinkUpdate {
 	return _u
 }
 
+// SetDescription sets the "description" field.
+func (_u *LinkUpdate) SetDescription(v string) *LinkUpdate {
+	_u.mutation.SetDescription(v)
+	return _u
+}
+
+// SetNillableDescription sets the "description" field if the given value is not nil.
+func (_u *LinkUpdate) SetNillableDescription(v *string) *LinkUpdate {
+	if v != nil {
+		_u.SetDescription(*v)
+	}
+	return _u
+}
+
+// ClearDescription clears the value of the "description" field.
+func (_u *LinkUpdate) ClearDescription() *LinkUpdate {
+	_u.mutation.ClearDescription()
+	return _u
+}
+
 // SetIcon sets the "icon" field.
 func (_u *LinkUpdate) SetIcon(v string) *LinkUpdate {
 	_u.mutation.SetIcon(v)
@@ -100,24 +120,38 @@ func (_u *LinkUpdate) AddOrder(v int) *LinkUpdate {
 	return _u
 }
 
-// SetClicksCount sets the "clicks_count" field.
-func (_u *LinkUpdate) SetClicksCount(v int) *LinkUpdate {
-	_u.mutation.ResetClicksCount()
-	_u.mutation.SetClicksCount(v)
+// SetClickCount sets the "click_count" field.
+func (_u *LinkUpdate) SetClickCount(v int) *LinkUpdate {
+	_u.mutation.ResetClickCount()
+	_u.mutation.SetClickCount(v)
 	return _u
 }
 
-// SetNillableClicksCount sets the "clicks_count" field if the given value is not nil.
-func (_u *LinkUpdate) SetNillableClicksCount(v *int) *LinkUpdate {
+// SetNillableClickCount sets the "click_count" field if the given value is not nil.
+func (_u *LinkUpdate) SetNillableClickCount(v *int) *LinkUpdate {
 	if v != nil {
-		_u.SetClicksCount(*v)
+		_u.SetClickCount(*v)
 	}
 	return _u
 }
 
-// AddClicksCount adds value to the "clicks_count" field.
-func (_u *LinkUpdate) AddClicksCount(v int) *LinkUpdate {
-	_u.mutation.AddClicksCount(v)
+// AddClickCount adds value to the "click_count" field.
+func (_u *LinkUpdate) AddClickCount(v int) *LinkUpdate {
+	_u.mutation.AddClickCount(v)
+	return _u
+}
+
+// SetStatus sets the "status" field.
+func (_u *LinkUpdate) SetStatus(v link.Status) *LinkUpdate {
+	_u.mutation.SetStatus(v)
+	return _u
+}
+
+// SetNillableStatus sets the "status" field if the given value is not nil.
+func (_u *LinkUpdate) SetNillableStatus(v *link.Status) *LinkUpdate {
+	if v != nil {
+		_u.SetStatus(*v)
+	}
 	return _u
 }
 
@@ -141,31 +175,6 @@ func (_u *LinkUpdate) SetUpdatedAt(v time.Time) *LinkUpdate {
 	return _u
 }
 
-// SetStatus sets the "status" field.
-func (_u *LinkUpdate) SetStatus(v link.Status) *LinkUpdate {
-	_u.mutation.SetStatus(v)
-	return _u
-}
-
-// SetNillableStatus sets the "status" field if the given value is not nil.
-func (_u *LinkUpdate) SetNillableStatus(v *link.Status) *LinkUpdate {
-	if v != nil {
-		_u.SetStatus(*v)
-	}
-	return _u
-}
-
-// SetProfileID sets the "profile" edge to the Profile entity by ID.
-func (_u *LinkUpdate) SetProfileID(id int) *LinkUpdate {
-	_u.mutation.SetProfileID(id)
-	return _u
-}
-
-// SetProfile sets the "profile" edge to the Profile entity.
-func (_u *LinkUpdate) SetProfile(v *Profile) *LinkUpdate {
-	return _u.SetProfileID(v.ID)
-}
-
 // SetUserID sets the "user" edge to the User entity by ID.
 func (_u *LinkUpdate) SetUserID(id int) *LinkUpdate {
 	_u.mutation.SetUserID(id)
@@ -175,6 +184,25 @@ func (_u *LinkUpdate) SetUserID(id int) *LinkUpdate {
 // SetUser sets the "user" edge to the User entity.
 func (_u *LinkUpdate) SetUser(v *User) *LinkUpdate {
 	return _u.SetUserID(v.ID)
+}
+
+// SetProfileID sets the "profile" edge to the Profile entity by ID.
+func (_u *LinkUpdate) SetProfileID(id int) *LinkUpdate {
+	_u.mutation.SetProfileID(id)
+	return _u
+}
+
+// SetNillableProfileID sets the "profile" edge to the Profile entity by ID if the given value is not nil.
+func (_u *LinkUpdate) SetNillableProfileID(id *int) *LinkUpdate {
+	if id != nil {
+		_u = _u.SetProfileID(*id)
+	}
+	return _u
+}
+
+// SetProfile sets the "profile" edge to the Profile entity.
+func (_u *LinkUpdate) SetProfile(v *Profile) *LinkUpdate {
+	return _u.SetProfileID(v.ID)
 }
 
 // AddClickIDs adds the "clicks" edge to the Click entity by IDs.
@@ -197,15 +225,15 @@ func (_u *LinkUpdate) Mutation() *LinkMutation {
 	return _u.mutation
 }
 
-// ClearProfile clears the "profile" edge to the Profile entity.
-func (_u *LinkUpdate) ClearProfile() *LinkUpdate {
-	_u.mutation.ClearProfile()
-	return _u
-}
-
 // ClearUser clears the "user" edge to the User entity.
 func (_u *LinkUpdate) ClearUser() *LinkUpdate {
 	_u.mutation.ClearUser()
+	return _u
+}
+
+// ClearProfile clears the "profile" edge to the Profile entity.
+func (_u *LinkUpdate) ClearProfile() *LinkUpdate {
+	_u.mutation.ClearProfile()
 	return _u
 }
 
@@ -278,13 +306,20 @@ func (_u *LinkUpdate) check() error {
 			return &ValidationError{Name: "url", err: fmt.Errorf(`ent: validator failed for field "Link.url": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.Description(); ok {
+		if err := link.DescriptionValidator(v); err != nil {
+			return &ValidationError{Name: "description", err: fmt.Errorf(`ent: validator failed for field "Link.description": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.Icon(); ok {
+		if err := link.IconValidator(v); err != nil {
+			return &ValidationError{Name: "icon", err: fmt.Errorf(`ent: validator failed for field "Link.icon": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.Status(); ok {
 		if err := link.StatusValidator(v); err != nil {
 			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "Link.status": %w`, err)}
 		}
-	}
-	if _u.mutation.ProfileCleared() && len(_u.mutation.ProfileIDs()) > 0 {
-		return errors.New(`ent: clearing a required unique edge "Link.profile"`)
 	}
 	if _u.mutation.UserCleared() && len(_u.mutation.UserIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "Link.user"`)
@@ -310,6 +345,12 @@ func (_u *LinkUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.URL(); ok {
 		_spec.SetField(link.FieldURL, field.TypeString, value)
 	}
+	if value, ok := _u.mutation.Description(); ok {
+		_spec.SetField(link.FieldDescription, field.TypeString, value)
+	}
+	if _u.mutation.DescriptionCleared() {
+		_spec.ClearField(link.FieldDescription, field.TypeString)
+	}
 	if value, ok := _u.mutation.Icon(); ok {
 		_spec.SetField(link.FieldIcon, field.TypeString, value)
 	}
@@ -322,49 +363,20 @@ func (_u *LinkUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.AddedOrder(); ok {
 		_spec.AddField(link.FieldOrder, field.TypeInt, value)
 	}
-	if value, ok := _u.mutation.ClicksCount(); ok {
-		_spec.SetField(link.FieldClicksCount, field.TypeInt, value)
+	if value, ok := _u.mutation.ClickCount(); ok {
+		_spec.SetField(link.FieldClickCount, field.TypeInt, value)
 	}
-	if value, ok := _u.mutation.AddedClicksCount(); ok {
-		_spec.AddField(link.FieldClicksCount, field.TypeInt, value)
+	if value, ok := _u.mutation.AddedClickCount(); ok {
+		_spec.AddField(link.FieldClickCount, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.Status(); ok {
+		_spec.SetField(link.FieldStatus, field.TypeEnum, value)
 	}
 	if value, ok := _u.mutation.CreatedAt(); ok {
 		_spec.SetField(link.FieldCreatedAt, field.TypeTime, value)
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(link.FieldUpdatedAt, field.TypeTime, value)
-	}
-	if value, ok := _u.mutation.Status(); ok {
-		_spec.SetField(link.FieldStatus, field.TypeEnum, value)
-	}
-	if _u.mutation.ProfileCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   link.ProfileTable,
-			Columns: []string{link.ProfileColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(profile.FieldID, field.TypeInt),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.ProfileIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   link.ProfileTable,
-			Columns: []string{link.ProfileColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(profile.FieldID, field.TypeInt),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.UserCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -388,6 +400,35 @@ func (_u *LinkUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.ProfileCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   link.ProfileTable,
+			Columns: []string{link.ProfileColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(profile.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ProfileIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   link.ProfileTable,
+			Columns: []string{link.ProfileColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(profile.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {
@@ -488,6 +529,26 @@ func (_u *LinkUpdateOne) SetNillableURL(v *string) *LinkUpdateOne {
 	return _u
 }
 
+// SetDescription sets the "description" field.
+func (_u *LinkUpdateOne) SetDescription(v string) *LinkUpdateOne {
+	_u.mutation.SetDescription(v)
+	return _u
+}
+
+// SetNillableDescription sets the "description" field if the given value is not nil.
+func (_u *LinkUpdateOne) SetNillableDescription(v *string) *LinkUpdateOne {
+	if v != nil {
+		_u.SetDescription(*v)
+	}
+	return _u
+}
+
+// ClearDescription clears the value of the "description" field.
+func (_u *LinkUpdateOne) ClearDescription() *LinkUpdateOne {
+	_u.mutation.ClearDescription()
+	return _u
+}
+
 // SetIcon sets the "icon" field.
 func (_u *LinkUpdateOne) SetIcon(v string) *LinkUpdateOne {
 	_u.mutation.SetIcon(v)
@@ -529,24 +590,38 @@ func (_u *LinkUpdateOne) AddOrder(v int) *LinkUpdateOne {
 	return _u
 }
 
-// SetClicksCount sets the "clicks_count" field.
-func (_u *LinkUpdateOne) SetClicksCount(v int) *LinkUpdateOne {
-	_u.mutation.ResetClicksCount()
-	_u.mutation.SetClicksCount(v)
+// SetClickCount sets the "click_count" field.
+func (_u *LinkUpdateOne) SetClickCount(v int) *LinkUpdateOne {
+	_u.mutation.ResetClickCount()
+	_u.mutation.SetClickCount(v)
 	return _u
 }
 
-// SetNillableClicksCount sets the "clicks_count" field if the given value is not nil.
-func (_u *LinkUpdateOne) SetNillableClicksCount(v *int) *LinkUpdateOne {
+// SetNillableClickCount sets the "click_count" field if the given value is not nil.
+func (_u *LinkUpdateOne) SetNillableClickCount(v *int) *LinkUpdateOne {
 	if v != nil {
-		_u.SetClicksCount(*v)
+		_u.SetClickCount(*v)
 	}
 	return _u
 }
 
-// AddClicksCount adds value to the "clicks_count" field.
-func (_u *LinkUpdateOne) AddClicksCount(v int) *LinkUpdateOne {
-	_u.mutation.AddClicksCount(v)
+// AddClickCount adds value to the "click_count" field.
+func (_u *LinkUpdateOne) AddClickCount(v int) *LinkUpdateOne {
+	_u.mutation.AddClickCount(v)
+	return _u
+}
+
+// SetStatus sets the "status" field.
+func (_u *LinkUpdateOne) SetStatus(v link.Status) *LinkUpdateOne {
+	_u.mutation.SetStatus(v)
+	return _u
+}
+
+// SetNillableStatus sets the "status" field if the given value is not nil.
+func (_u *LinkUpdateOne) SetNillableStatus(v *link.Status) *LinkUpdateOne {
+	if v != nil {
+		_u.SetStatus(*v)
+	}
 	return _u
 }
 
@@ -570,31 +645,6 @@ func (_u *LinkUpdateOne) SetUpdatedAt(v time.Time) *LinkUpdateOne {
 	return _u
 }
 
-// SetStatus sets the "status" field.
-func (_u *LinkUpdateOne) SetStatus(v link.Status) *LinkUpdateOne {
-	_u.mutation.SetStatus(v)
-	return _u
-}
-
-// SetNillableStatus sets the "status" field if the given value is not nil.
-func (_u *LinkUpdateOne) SetNillableStatus(v *link.Status) *LinkUpdateOne {
-	if v != nil {
-		_u.SetStatus(*v)
-	}
-	return _u
-}
-
-// SetProfileID sets the "profile" edge to the Profile entity by ID.
-func (_u *LinkUpdateOne) SetProfileID(id int) *LinkUpdateOne {
-	_u.mutation.SetProfileID(id)
-	return _u
-}
-
-// SetProfile sets the "profile" edge to the Profile entity.
-func (_u *LinkUpdateOne) SetProfile(v *Profile) *LinkUpdateOne {
-	return _u.SetProfileID(v.ID)
-}
-
 // SetUserID sets the "user" edge to the User entity by ID.
 func (_u *LinkUpdateOne) SetUserID(id int) *LinkUpdateOne {
 	_u.mutation.SetUserID(id)
@@ -604,6 +654,25 @@ func (_u *LinkUpdateOne) SetUserID(id int) *LinkUpdateOne {
 // SetUser sets the "user" edge to the User entity.
 func (_u *LinkUpdateOne) SetUser(v *User) *LinkUpdateOne {
 	return _u.SetUserID(v.ID)
+}
+
+// SetProfileID sets the "profile" edge to the Profile entity by ID.
+func (_u *LinkUpdateOne) SetProfileID(id int) *LinkUpdateOne {
+	_u.mutation.SetProfileID(id)
+	return _u
+}
+
+// SetNillableProfileID sets the "profile" edge to the Profile entity by ID if the given value is not nil.
+func (_u *LinkUpdateOne) SetNillableProfileID(id *int) *LinkUpdateOne {
+	if id != nil {
+		_u = _u.SetProfileID(*id)
+	}
+	return _u
+}
+
+// SetProfile sets the "profile" edge to the Profile entity.
+func (_u *LinkUpdateOne) SetProfile(v *Profile) *LinkUpdateOne {
+	return _u.SetProfileID(v.ID)
 }
 
 // AddClickIDs adds the "clicks" edge to the Click entity by IDs.
@@ -626,15 +695,15 @@ func (_u *LinkUpdateOne) Mutation() *LinkMutation {
 	return _u.mutation
 }
 
-// ClearProfile clears the "profile" edge to the Profile entity.
-func (_u *LinkUpdateOne) ClearProfile() *LinkUpdateOne {
-	_u.mutation.ClearProfile()
-	return _u
-}
-
 // ClearUser clears the "user" edge to the User entity.
 func (_u *LinkUpdateOne) ClearUser() *LinkUpdateOne {
 	_u.mutation.ClearUser()
+	return _u
+}
+
+// ClearProfile clears the "profile" edge to the Profile entity.
+func (_u *LinkUpdateOne) ClearProfile() *LinkUpdateOne {
+	_u.mutation.ClearProfile()
 	return _u
 }
 
@@ -720,13 +789,20 @@ func (_u *LinkUpdateOne) check() error {
 			return &ValidationError{Name: "url", err: fmt.Errorf(`ent: validator failed for field "Link.url": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.Description(); ok {
+		if err := link.DescriptionValidator(v); err != nil {
+			return &ValidationError{Name: "description", err: fmt.Errorf(`ent: validator failed for field "Link.description": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.Icon(); ok {
+		if err := link.IconValidator(v); err != nil {
+			return &ValidationError{Name: "icon", err: fmt.Errorf(`ent: validator failed for field "Link.icon": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.Status(); ok {
 		if err := link.StatusValidator(v); err != nil {
 			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "Link.status": %w`, err)}
 		}
-	}
-	if _u.mutation.ProfileCleared() && len(_u.mutation.ProfileIDs()) > 0 {
-		return errors.New(`ent: clearing a required unique edge "Link.profile"`)
 	}
 	if _u.mutation.UserCleared() && len(_u.mutation.UserIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "Link.user"`)
@@ -769,6 +845,12 @@ func (_u *LinkUpdateOne) sqlSave(ctx context.Context) (_node *Link, err error) {
 	if value, ok := _u.mutation.URL(); ok {
 		_spec.SetField(link.FieldURL, field.TypeString, value)
 	}
+	if value, ok := _u.mutation.Description(); ok {
+		_spec.SetField(link.FieldDescription, field.TypeString, value)
+	}
+	if _u.mutation.DescriptionCleared() {
+		_spec.ClearField(link.FieldDescription, field.TypeString)
+	}
 	if value, ok := _u.mutation.Icon(); ok {
 		_spec.SetField(link.FieldIcon, field.TypeString, value)
 	}
@@ -781,49 +863,20 @@ func (_u *LinkUpdateOne) sqlSave(ctx context.Context) (_node *Link, err error) {
 	if value, ok := _u.mutation.AddedOrder(); ok {
 		_spec.AddField(link.FieldOrder, field.TypeInt, value)
 	}
-	if value, ok := _u.mutation.ClicksCount(); ok {
-		_spec.SetField(link.FieldClicksCount, field.TypeInt, value)
+	if value, ok := _u.mutation.ClickCount(); ok {
+		_spec.SetField(link.FieldClickCount, field.TypeInt, value)
 	}
-	if value, ok := _u.mutation.AddedClicksCount(); ok {
-		_spec.AddField(link.FieldClicksCount, field.TypeInt, value)
+	if value, ok := _u.mutation.AddedClickCount(); ok {
+		_spec.AddField(link.FieldClickCount, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.Status(); ok {
+		_spec.SetField(link.FieldStatus, field.TypeEnum, value)
 	}
 	if value, ok := _u.mutation.CreatedAt(); ok {
 		_spec.SetField(link.FieldCreatedAt, field.TypeTime, value)
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(link.FieldUpdatedAt, field.TypeTime, value)
-	}
-	if value, ok := _u.mutation.Status(); ok {
-		_spec.SetField(link.FieldStatus, field.TypeEnum, value)
-	}
-	if _u.mutation.ProfileCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   link.ProfileTable,
-			Columns: []string{link.ProfileColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(profile.FieldID, field.TypeInt),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.ProfileIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   link.ProfileTable,
-			Columns: []string{link.ProfileColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(profile.FieldID, field.TypeInt),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.UserCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -847,6 +900,35 @@ func (_u *LinkUpdateOne) sqlSave(ctx context.Context) (_node *Link, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.ProfileCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   link.ProfileTable,
+			Columns: []string{link.ProfileColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(profile.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ProfileIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   link.ProfileTable,
+			Columns: []string{link.ProfileColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(profile.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {

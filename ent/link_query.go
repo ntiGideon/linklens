@@ -26,8 +26,8 @@ type LinkQuery struct {
 	order       []link.OrderOption
 	inters      []Interceptor
 	predicates  []predicate.Link
-	withProfile *ProfileQuery
 	withUser    *UserQuery
+	withProfile *ProfileQuery
 	withClicks  *ClickQuery
 	withFKs     bool
 	// intermediate query (i.e. traversal path).
@@ -66,28 +66,6 @@ func (_q *LinkQuery) Order(o ...link.OrderOption) *LinkQuery {
 	return _q
 }
 
-// QueryProfile chains the current query on the "profile" edge.
-func (_q *LinkQuery) QueryProfile() *ProfileQuery {
-	query := (&ProfileClient{config: _q.config}).Query()
-	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
-		if err := _q.prepareQuery(ctx); err != nil {
-			return nil, err
-		}
-		selector := _q.sqlQuery(ctx)
-		if err := selector.Err(); err != nil {
-			return nil, err
-		}
-		step := sqlgraph.NewStep(
-			sqlgraph.From(link.Table, link.FieldID, selector),
-			sqlgraph.To(profile.Table, profile.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, link.ProfileTable, link.ProfileColumn),
-		)
-		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
-		return fromU, nil
-	}
-	return query
-}
-
 // QueryUser chains the current query on the "user" edge.
 func (_q *LinkQuery) QueryUser() *UserQuery {
 	query := (&UserClient{config: _q.config}).Query()
@@ -103,6 +81,28 @@ func (_q *LinkQuery) QueryUser() *UserQuery {
 			sqlgraph.From(link.Table, link.FieldID, selector),
 			sqlgraph.To(user.Table, user.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, true, link.UserTable, link.UserColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryProfile chains the current query on the "profile" edge.
+func (_q *LinkQuery) QueryProfile() *ProfileQuery {
+	query := (&ProfileClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(link.Table, link.FieldID, selector),
+			sqlgraph.To(profile.Table, profile.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, link.ProfileTable, link.ProfileColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -324,24 +324,13 @@ func (_q *LinkQuery) Clone() *LinkQuery {
 		order:       append([]link.OrderOption{}, _q.order...),
 		inters:      append([]Interceptor{}, _q.inters...),
 		predicates:  append([]predicate.Link{}, _q.predicates...),
-		withProfile: _q.withProfile.Clone(),
 		withUser:    _q.withUser.Clone(),
+		withProfile: _q.withProfile.Clone(),
 		withClicks:  _q.withClicks.Clone(),
 		// clone intermediate query.
 		sql:  _q.sql.Clone(),
 		path: _q.path,
 	}
-}
-
-// WithProfile tells the query-builder to eager-load the nodes that are connected to
-// the "profile" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *LinkQuery) WithProfile(opts ...func(*ProfileQuery)) *LinkQuery {
-	query := (&ProfileClient{config: _q.config}).Query()
-	for _, opt := range opts {
-		opt(query)
-	}
-	_q.withProfile = query
-	return _q
 }
 
 // WithUser tells the query-builder to eager-load the nodes that are connected to
@@ -352,6 +341,17 @@ func (_q *LinkQuery) WithUser(opts ...func(*UserQuery)) *LinkQuery {
 		opt(query)
 	}
 	_q.withUser = query
+	return _q
+}
+
+// WithProfile tells the query-builder to eager-load the nodes that are connected to
+// the "profile" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *LinkQuery) WithProfile(opts ...func(*ProfileQuery)) *LinkQuery {
+	query := (&ProfileClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withProfile = query
 	return _q
 }
 
@@ -446,12 +446,12 @@ func (_q *LinkQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Link, e
 		withFKs     = _q.withFKs
 		_spec       = _q.querySpec()
 		loadedTypes = [3]bool{
-			_q.withProfile != nil,
 			_q.withUser != nil,
+			_q.withProfile != nil,
 			_q.withClicks != nil,
 		}
 	)
-	if _q.withProfile != nil || _q.withUser != nil {
+	if _q.withUser != nil || _q.withProfile != nil {
 		withFKs = true
 	}
 	if withFKs {
@@ -475,15 +475,15 @@ func (_q *LinkQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Link, e
 	if len(nodes) == 0 {
 		return nodes, nil
 	}
-	if query := _q.withProfile; query != nil {
-		if err := _q.loadProfile(ctx, query, nodes, nil,
-			func(n *Link, e *Profile) { n.Edges.Profile = e }); err != nil {
-			return nil, err
-		}
-	}
 	if query := _q.withUser; query != nil {
 		if err := _q.loadUser(ctx, query, nodes, nil,
 			func(n *Link, e *User) { n.Edges.User = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withProfile; query != nil {
+		if err := _q.loadProfile(ctx, query, nodes, nil,
+			func(n *Link, e *Profile) { n.Edges.Profile = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -497,38 +497,6 @@ func (_q *LinkQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Link, e
 	return nodes, nil
 }
 
-func (_q *LinkQuery) loadProfile(ctx context.Context, query *ProfileQuery, nodes []*Link, init func(*Link), assign func(*Link, *Profile)) error {
-	ids := make([]int, 0, len(nodes))
-	nodeids := make(map[int][]*Link)
-	for i := range nodes {
-		if nodes[i].profile_links == nil {
-			continue
-		}
-		fk := *nodes[i].profile_links
-		if _, ok := nodeids[fk]; !ok {
-			ids = append(ids, fk)
-		}
-		nodeids[fk] = append(nodeids[fk], nodes[i])
-	}
-	if len(ids) == 0 {
-		return nil
-	}
-	query.Where(profile.IDIn(ids...))
-	neighbors, err := query.All(ctx)
-	if err != nil {
-		return err
-	}
-	for _, n := range neighbors {
-		nodes, ok := nodeids[n.ID]
-		if !ok {
-			return fmt.Errorf(`unexpected foreign-key "profile_links" returned %v`, n.ID)
-		}
-		for i := range nodes {
-			assign(nodes[i], n)
-		}
-	}
-	return nil
-}
 func (_q *LinkQuery) loadUser(ctx context.Context, query *UserQuery, nodes []*Link, init func(*Link), assign func(*Link, *User)) error {
 	ids := make([]int, 0, len(nodes))
 	nodeids := make(map[int][]*Link)
@@ -554,6 +522,38 @@ func (_q *LinkQuery) loadUser(ctx context.Context, query *UserQuery, nodes []*Li
 		nodes, ok := nodeids[n.ID]
 		if !ok {
 			return fmt.Errorf(`unexpected foreign-key "user_links" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
+	}
+	return nil
+}
+func (_q *LinkQuery) loadProfile(ctx context.Context, query *ProfileQuery, nodes []*Link, init func(*Link), assign func(*Link, *Profile)) error {
+	ids := make([]int, 0, len(nodes))
+	nodeids := make(map[int][]*Link)
+	for i := range nodes {
+		if nodes[i].profile_links == nil {
+			continue
+		}
+		fk := *nodes[i].profile_links
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(profile.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "profile_links" returned %v`, n.ID)
 		}
 		for i := range nodes {
 			assign(nodes[i], n)

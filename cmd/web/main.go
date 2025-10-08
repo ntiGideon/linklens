@@ -10,6 +10,7 @@ import (
 	"github.com/go-playground/form/v4"
 	"github.com/joho/godotenv"
 	"github.com/ntiGideon/ent"
+	"github.com/ntiGideon/internal/auth"
 	"github.com/ntiGideon/internal/models"
 	"html/template"
 	"log"
@@ -20,12 +21,15 @@ import (
 )
 
 type application struct {
-	logger         *slog.Logger
-	templateCache  map[string]*template.Template
-	sessionManager *scs.SessionManager
-	formDecoder    *form.Decoder
-	db             *ent.Client
-	userClient     *models.UserModel
+	logger          *slog.Logger
+	templateCache   map[string]*template.Template
+	sessionManager  *scs.SessionManager
+	formDecoder     *form.Decoder
+	db              *ent.Client
+	userClient      *models.UserModel
+	linkClient      *models.LinkModel
+	customizeClient *models.CustomizeModel
+	//emailHelper    *models.EmailHelper
 }
 
 func main() {
@@ -40,6 +44,9 @@ func main() {
 	if port == "" {
 		port = "8090"
 	}
+
+	// google oauth
+	auth.InitGoogleOAuth()
 
 	logger := slog.New(NewColoredHandler(os.Stdout, &slog.HandlerOptions{
 		Level:     slog.LevelDebug,
@@ -76,13 +83,23 @@ func main() {
 	sessionManager.Cookie.Persist = false
 	sessionManager.Store = postgresstore.New(dbDriver)
 
+	// initialize email helper
+	//emailHelper, err := email.NewEmailHelper()
+	if err != nil {
+		logger.Error("couldn't initialize email helper", "error", err.Error())
+		os.Exit(1)
+	}
+
 	app := application{
-		logger:         logger,
-		templateCache:  templateCache,
-		formDecoder:    formDecode,
-		db:             db,
-		sessionManager: sessionManager,
-		userClient:     &models.UserModel{DB: db},
+		logger:          logger,
+		templateCache:   templateCache,
+		formDecoder:     formDecode,
+		db:              db,
+		sessionManager:  sessionManager,
+		userClient:      &models.UserModel{DB: db},
+		linkClient:      &models.LinkModel{DB: db},
+		customizeClient: &models.CustomizeModel{DB: db},
+		//emailHelper:    &emailHelper,
 	}
 
 	tlsConfig := &tls.Config{

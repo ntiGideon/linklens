@@ -30,25 +30,61 @@ func init() {
 	// linkDescTitle is the schema descriptor for title field.
 	linkDescTitle := linkFields[0].Descriptor()
 	// link.TitleValidator is a validator for the "title" field. It is called by the builders before save.
-	link.TitleValidator = linkDescTitle.Validators[0].(func(string) error)
+	link.TitleValidator = func() func(string) error {
+		validators := linkDescTitle.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(title string) error {
+			for _, fn := range fns {
+				if err := fn(title); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
 	// linkDescURL is the schema descriptor for url field.
 	linkDescURL := linkFields[1].Descriptor()
 	// link.URLValidator is a validator for the "url" field. It is called by the builders before save.
-	link.URLValidator = linkDescURL.Validators[0].(func(string) error)
+	link.URLValidator = func() func(string) error {
+		validators := linkDescURL.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(url string) error {
+			for _, fn := range fns {
+				if err := fn(url); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// linkDescDescription is the schema descriptor for description field.
+	linkDescDescription := linkFields[2].Descriptor()
+	// link.DescriptionValidator is a validator for the "description" field. It is called by the builders before save.
+	link.DescriptionValidator = linkDescDescription.Validators[0].(func(string) error)
+	// linkDescIcon is the schema descriptor for icon field.
+	linkDescIcon := linkFields[3].Descriptor()
+	// link.IconValidator is a validator for the "icon" field. It is called by the builders before save.
+	link.IconValidator = linkDescIcon.Validators[0].(func(string) error)
 	// linkDescOrder is the schema descriptor for order field.
-	linkDescOrder := linkFields[3].Descriptor()
+	linkDescOrder := linkFields[4].Descriptor()
 	// link.DefaultOrder holds the default value on creation for the order field.
 	link.DefaultOrder = linkDescOrder.Default.(int)
-	// linkDescClicksCount is the schema descriptor for clicks_count field.
-	linkDescClicksCount := linkFields[4].Descriptor()
-	// link.DefaultClicksCount holds the default value on creation for the clicks_count field.
-	link.DefaultClicksCount = linkDescClicksCount.Default.(int)
+	// linkDescClickCount is the schema descriptor for click_count field.
+	linkDescClickCount := linkFields[5].Descriptor()
+	// link.DefaultClickCount holds the default value on creation for the click_count field.
+	link.DefaultClickCount = linkDescClickCount.Default.(int)
 	// linkDescCreatedAt is the schema descriptor for created_at field.
-	linkDescCreatedAt := linkFields[5].Descriptor()
+	linkDescCreatedAt := linkFields[7].Descriptor()
 	// link.DefaultCreatedAt holds the default value on creation for the created_at field.
 	link.DefaultCreatedAt = linkDescCreatedAt.Default.(func() time.Time)
 	// linkDescUpdatedAt is the schema descriptor for updated_at field.
-	linkDescUpdatedAt := linkFields[6].Descriptor()
+	linkDescUpdatedAt := linkFields[8].Descriptor()
 	// link.DefaultUpdatedAt holds the default value on creation for the updated_at field.
 	link.DefaultUpdatedAt = linkDescUpdatedAt.Default.(func() time.Time)
 	// link.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
@@ -64,9 +100,13 @@ func init() {
 	// profile.DefaultUsesCustomDomain holds the default value on creation for the uses_custom_domain field.
 	profile.DefaultUsesCustomDomain = profileDescUsesCustomDomain.Default.(bool)
 	// profileDescClicksCount is the schema descriptor for clicks_count field.
-	profileDescClicksCount := profileFields[6].Descriptor()
+	profileDescClicksCount := profileFields[8].Descriptor()
 	// profile.DefaultClicksCount holds the default value on creation for the clicks_count field.
 	profile.DefaultClicksCount = profileDescClicksCount.Default.(int)
+	// profileDescViews is the schema descriptor for views field.
+	profileDescViews := profileFields[9].Descriptor()
+	// profile.DefaultViews holds the default value on creation for the views field.
+	profile.DefaultViews = profileDescViews.Default.(int)
 	sessionFields := schema.Session{}.Fields()
 	_ = sessionFields
 	// sessionDescToken is the schema descriptor for token field.
@@ -194,20 +234,24 @@ func init() {
 			return nil
 		}
 	}()
-	// userDescPassword is the schema descriptor for password field.
-	userDescPassword := userFields[2].Descriptor()
-	// user.PasswordValidator is a validator for the "password" field. It is called by the builders before save.
-	user.PasswordValidator = userDescPassword.Validators[0].(func(string) error)
 	// userDescEmailVerified is the schema descriptor for email_verified field.
 	userDescEmailVerified := userFields[3].Descriptor()
 	// user.DefaultEmailVerified holds the default value on creation for the email_verified field.
 	user.DefaultEmailVerified = userDescEmailVerified.Default.(bool)
+	// userDescIsPremium is the schema descriptor for is_premium field.
+	userDescIsPremium := userFields[4].Descriptor()
+	// user.DefaultIsPremium holds the default value on creation for the is_premium field.
+	user.DefaultIsPremium = userDescIsPremium.Default.(bool)
+	// userDescProvider is the schema descriptor for provider field.
+	userDescProvider := userFields[5].Descriptor()
+	// user.DefaultProvider holds the default value on creation for the provider field.
+	user.DefaultProvider = userDescProvider.Default.(string)
 	// userDescCreatedAt is the schema descriptor for created_at field.
-	userDescCreatedAt := userFields[4].Descriptor()
+	userDescCreatedAt := userFields[7].Descriptor()
 	// user.DefaultCreatedAt holds the default value on creation for the created_at field.
 	user.DefaultCreatedAt = userDescCreatedAt.Default.(func() time.Time)
 	// userDescUpdatedAt is the schema descriptor for updated_at field.
-	userDescUpdatedAt := userFields[5].Descriptor()
+	userDescUpdatedAt := userFields[8].Descriptor()
 	// user.DefaultUpdatedAt holds the default value on creation for the updated_at field.
 	user.DefaultUpdatedAt = userDescUpdatedAt.Default.(func() time.Time)
 	// user.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.

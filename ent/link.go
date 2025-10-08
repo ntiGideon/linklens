@@ -23,18 +23,20 @@ type Link struct {
 	Title string `json:"title,omitempty"`
 	// URL holds the value of the "url" field.
 	URL string `json:"url,omitempty"`
+	// Description holds the value of the "description" field.
+	Description string `json:"description,omitempty"`
 	// Icon holds the value of the "icon" field.
 	Icon string `json:"icon,omitempty"`
 	// Order holds the value of the "order" field.
 	Order int `json:"order,omitempty"`
-	// ClicksCount holds the value of the "clicks_count" field.
-	ClicksCount int `json:"clicks_count,omitempty"`
+	// ClickCount holds the value of the "click_count" field.
+	ClickCount int `json:"click_count,omitempty"`
+	// Status holds the value of the "status" field.
+	Status link.Status `json:"status,omitempty"`
 	// CreatedAt holds the value of the "created_at" field.
 	CreatedAt time.Time `json:"created_at,omitempty"`
 	// UpdatedAt holds the value of the "updated_at" field.
 	UpdatedAt time.Time `json:"updated_at,omitempty"`
-	// Status holds the value of the "status" field.
-	Status link.Status `json:"status,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the LinkQuery when eager-loading is set.
 	Edges         LinkEdges `json:"edges"`
@@ -45,10 +47,10 @@ type Link struct {
 
 // LinkEdges holds the relations/edges for other nodes in the graph.
 type LinkEdges struct {
-	// Profile holds the value of the profile edge.
-	Profile *Profile `json:"profile,omitempty"`
 	// User holds the value of the user edge.
 	User *User `json:"user,omitempty"`
+	// Profile holds the value of the profile edge.
+	Profile *Profile `json:"profile,omitempty"`
 	// Clicks holds the value of the clicks edge.
 	Clicks []*Click `json:"clicks,omitempty"`
 	// loadedTypes holds the information for reporting if a
@@ -56,26 +58,26 @@ type LinkEdges struct {
 	loadedTypes [3]bool
 }
 
-// ProfileOrErr returns the Profile value or an error if the edge
-// was not loaded in eager-loading, or loaded but was not found.
-func (e LinkEdges) ProfileOrErr() (*Profile, error) {
-	if e.Profile != nil {
-		return e.Profile, nil
-	} else if e.loadedTypes[0] {
-		return nil, &NotFoundError{label: profile.Label}
-	}
-	return nil, &NotLoadedError{edge: "profile"}
-}
-
 // UserOrErr returns the User value or an error if the edge
 // was not loaded in eager-loading, or loaded but was not found.
 func (e LinkEdges) UserOrErr() (*User, error) {
 	if e.User != nil {
 		return e.User, nil
-	} else if e.loadedTypes[1] {
+	} else if e.loadedTypes[0] {
 		return nil, &NotFoundError{label: user.Label}
 	}
 	return nil, &NotLoadedError{edge: "user"}
+}
+
+// ProfileOrErr returns the Profile value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e LinkEdges) ProfileOrErr() (*Profile, error) {
+	if e.Profile != nil {
+		return e.Profile, nil
+	} else if e.loadedTypes[1] {
+		return nil, &NotFoundError{label: profile.Label}
+	}
+	return nil, &NotLoadedError{edge: "profile"}
 }
 
 // ClicksOrErr returns the Clicks value or an error if the edge
@@ -92,9 +94,9 @@ func (*Link) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case link.FieldID, link.FieldOrder, link.FieldClicksCount:
+		case link.FieldID, link.FieldOrder, link.FieldClickCount:
 			values[i] = new(sql.NullInt64)
-		case link.FieldTitle, link.FieldURL, link.FieldIcon, link.FieldStatus:
+		case link.FieldTitle, link.FieldURL, link.FieldDescription, link.FieldIcon, link.FieldStatus:
 			values[i] = new(sql.NullString)
 		case link.FieldCreatedAt, link.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
@@ -135,6 +137,12 @@ func (_m *Link) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.URL = value.String
 			}
+		case link.FieldDescription:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field description", values[i])
+			} else if value.Valid {
+				_m.Description = value.String
+			}
 		case link.FieldIcon:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field icon", values[i])
@@ -147,11 +155,17 @@ func (_m *Link) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Order = int(value.Int64)
 			}
-		case link.FieldClicksCount:
+		case link.FieldClickCount:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field clicks_count", values[i])
+				return fmt.Errorf("unexpected type %T for field click_count", values[i])
 			} else if value.Valid {
-				_m.ClicksCount = int(value.Int64)
+				_m.ClickCount = int(value.Int64)
+			}
+		case link.FieldStatus:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field status", values[i])
+			} else if value.Valid {
+				_m.Status = link.Status(value.String)
 			}
 		case link.FieldCreatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -164,12 +178,6 @@ func (_m *Link) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field updated_at", values[i])
 			} else if value.Valid {
 				_m.UpdatedAt = value.Time
-			}
-		case link.FieldStatus:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field status", values[i])
-			} else if value.Valid {
-				_m.Status = link.Status(value.String)
 			}
 		case link.ForeignKeys[0]:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -198,14 +206,14 @@ func (_m *Link) Value(name string) (ent.Value, error) {
 	return _m.selectValues.Get(name)
 }
 
-// QueryProfile queries the "profile" edge of the Link entity.
-func (_m *Link) QueryProfile() *ProfileQuery {
-	return NewLinkClient(_m.config).QueryProfile(_m)
-}
-
 // QueryUser queries the "user" edge of the Link entity.
 func (_m *Link) QueryUser() *UserQuery {
 	return NewLinkClient(_m.config).QueryUser(_m)
+}
+
+// QueryProfile queries the "profile" edge of the Link entity.
+func (_m *Link) QueryProfile() *ProfileQuery {
+	return NewLinkClient(_m.config).QueryProfile(_m)
 }
 
 // QueryClicks queries the "clicks" edge of the Link entity.
@@ -242,23 +250,26 @@ func (_m *Link) String() string {
 	builder.WriteString("url=")
 	builder.WriteString(_m.URL)
 	builder.WriteString(", ")
+	builder.WriteString("description=")
+	builder.WriteString(_m.Description)
+	builder.WriteString(", ")
 	builder.WriteString("icon=")
 	builder.WriteString(_m.Icon)
 	builder.WriteString(", ")
 	builder.WriteString("order=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Order))
 	builder.WriteString(", ")
-	builder.WriteString("clicks_count=")
-	builder.WriteString(fmt.Sprintf("%v", _m.ClicksCount))
+	builder.WriteString("click_count=")
+	builder.WriteString(fmt.Sprintf("%v", _m.ClickCount))
+	builder.WriteString(", ")
+	builder.WriteString("status=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Status))
 	builder.WriteString(", ")
 	builder.WriteString("created_at=")
 	builder.WriteString(_m.CreatedAt.Format(time.ANSIC))
 	builder.WriteString(", ")
 	builder.WriteString("updated_at=")
 	builder.WriteString(_m.UpdatedAt.Format(time.ANSIC))
-	builder.WriteString(", ")
-	builder.WriteString("status=")
-	builder.WriteString(fmt.Sprintf("%v", _m.Status))
 	builder.WriteByte(')')
 	return builder.String()
 }

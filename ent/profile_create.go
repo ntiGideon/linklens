@@ -105,6 +105,34 @@ func (_c *ProfileCreate) SetNillableCustomDomain(v *string) *ProfileCreate {
 	return _c
 }
 
+// SetWebsite sets the "website" field.
+func (_c *ProfileCreate) SetWebsite(v string) *ProfileCreate {
+	_c.mutation.SetWebsite(v)
+	return _c
+}
+
+// SetNillableWebsite sets the "website" field if the given value is not nil.
+func (_c *ProfileCreate) SetNillableWebsite(v *string) *ProfileCreate {
+	if v != nil {
+		_c.SetWebsite(*v)
+	}
+	return _c
+}
+
+// SetLocation sets the "location" field.
+func (_c *ProfileCreate) SetLocation(v string) *ProfileCreate {
+	_c.mutation.SetLocation(v)
+	return _c
+}
+
+// SetNillableLocation sets the "location" field if the given value is not nil.
+func (_c *ProfileCreate) SetNillableLocation(v *string) *ProfileCreate {
+	if v != nil {
+		_c.SetLocation(*v)
+	}
+	return _c
+}
+
 // SetClicksCount sets the "clicks_count" field.
 func (_c *ProfileCreate) SetClicksCount(v int) *ProfileCreate {
 	_c.mutation.SetClicksCount(v)
@@ -115,6 +143,20 @@ func (_c *ProfileCreate) SetClicksCount(v int) *ProfileCreate {
 func (_c *ProfileCreate) SetNillableClicksCount(v *int) *ProfileCreate {
 	if v != nil {
 		_c.SetClicksCount(*v)
+	}
+	return _c
+}
+
+// SetViews sets the "views" field.
+func (_c *ProfileCreate) SetViews(v int) *ProfileCreate {
+	_c.mutation.SetViews(v)
+	return _c
+}
+
+// SetNillableViews sets the "views" field if the given value is not nil.
+func (_c *ProfileCreate) SetNillableViews(v *int) *ProfileCreate {
+	if v != nil {
+		_c.SetViews(*v)
 	}
 	return _c
 }
@@ -200,6 +242,10 @@ func (_c *ProfileCreate) defaults() {
 		v := profile.DefaultClicksCount
 		_c.mutation.SetClicksCount(v)
 	}
+	if _, ok := _c.mutation.Views(); !ok {
+		v := profile.DefaultViews
+		_c.mutation.SetViews(v)
+	}
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -212,6 +258,9 @@ func (_c *ProfileCreate) check() error {
 	}
 	if _, ok := _c.mutation.ClicksCount(); !ok {
 		return &ValidationError{Name: "clicks_count", err: errors.New(`ent: missing required field "Profile.clicks_count"`)}
+	}
+	if _, ok := _c.mutation.Views(); !ok {
+		return &ValidationError{Name: "views", err: errors.New(`ent: missing required field "Profile.views"`)}
 	}
 	return nil
 }
@@ -263,9 +312,21 @@ func (_c *ProfileCreate) createSpec() (*Profile, *sqlgraph.CreateSpec) {
 		_spec.SetField(profile.FieldCustomDomain, field.TypeString, value)
 		_node.CustomDomain = value
 	}
+	if value, ok := _c.mutation.Website(); ok {
+		_spec.SetField(profile.FieldWebsite, field.TypeString, value)
+		_node.Website = value
+	}
+	if value, ok := _c.mutation.Location(); ok {
+		_spec.SetField(profile.FieldLocation, field.TypeString, value)
+		_node.Location = value
+	}
 	if value, ok := _c.mutation.ClicksCount(); ok {
 		_spec.SetField(profile.FieldClicksCount, field.TypeInt, value)
 		_node.ClicksCount = value
+	}
+	if value, ok := _c.mutation.Views(); ok {
+		_spec.SetField(profile.FieldViews, field.TypeInt, value)
+		_node.Views = value
 	}
 	if nodes := _c.mutation.UserIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{

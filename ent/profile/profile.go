@@ -24,8 +24,14 @@ const (
 	FieldUsesCustomDomain = "uses_custom_domain"
 	// FieldCustomDomain holds the string denoting the custom_domain field in the database.
 	FieldCustomDomain = "custom_domain"
+	// FieldWebsite holds the string denoting the website field in the database.
+	FieldWebsite = "website"
+	// FieldLocation holds the string denoting the location field in the database.
+	FieldLocation = "location"
 	// FieldClicksCount holds the string denoting the clicks_count field in the database.
 	FieldClicksCount = "clicks_count"
+	// FieldViews holds the string denoting the views field in the database.
+	FieldViews = "views"
 	// EdgeUser holds the string denoting the user edge name in mutations.
 	EdgeUser = "user"
 	// EdgeLinks holds the string denoting the links edge name in mutations.
@@ -57,7 +63,10 @@ var Columns = []string{
 	FieldTheme,
 	FieldUsesCustomDomain,
 	FieldCustomDomain,
+	FieldWebsite,
+	FieldLocation,
 	FieldClicksCount,
+	FieldViews,
 }
 
 // ForeignKeys holds the SQL foreign-keys that are owned by the "profiles"
@@ -88,6 +97,8 @@ var (
 	DefaultUsesCustomDomain bool
 	// DefaultClicksCount holds the default value on creation for the "clicks_count" field.
 	DefaultClicksCount int
+	// DefaultViews holds the default value on creation for the "views" field.
+	DefaultViews int
 )
 
 // OrderOption defines the ordering options for the Profile queries.
@@ -128,9 +139,24 @@ func ByCustomDomain(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldCustomDomain, opts...).ToFunc()
 }
 
+// ByWebsite orders the results by the website field.
+func ByWebsite(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldWebsite, opts...).ToFunc()
+}
+
+// ByLocation orders the results by the location field.
+func ByLocation(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLocation, opts...).ToFunc()
+}
+
 // ByClicksCount orders the results by the clicks_count field.
 func ByClicksCount(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldClicksCount, opts...).ToFunc()
+}
+
+// ByViews orders the results by the views field.
+func ByViews(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldViews, opts...).ToFunc()
 }
 
 // ByUserField orders the results by user field.

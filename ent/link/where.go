@@ -65,6 +65,11 @@ func URL(v string) predicate.Link {
 	return predicate.Link(sql.FieldEQ(FieldURL, v))
 }
 
+// Description applies equality check predicate on the "description" field. It's identical to DescriptionEQ.
+func Description(v string) predicate.Link {
+	return predicate.Link(sql.FieldEQ(FieldDescription, v))
+}
+
 // Icon applies equality check predicate on the "icon" field. It's identical to IconEQ.
 func Icon(v string) predicate.Link {
 	return predicate.Link(sql.FieldEQ(FieldIcon, v))
@@ -75,9 +80,9 @@ func Order(v int) predicate.Link {
 	return predicate.Link(sql.FieldEQ(FieldOrder, v))
 }
 
-// ClicksCount applies equality check predicate on the "clicks_count" field. It's identical to ClicksCountEQ.
-func ClicksCount(v int) predicate.Link {
-	return predicate.Link(sql.FieldEQ(FieldClicksCount, v))
+// ClickCount applies equality check predicate on the "click_count" field. It's identical to ClickCountEQ.
+func ClickCount(v int) predicate.Link {
+	return predicate.Link(sql.FieldEQ(FieldClickCount, v))
 }
 
 // CreatedAt applies equality check predicate on the "created_at" field. It's identical to CreatedAtEQ.
@@ -220,6 +225,81 @@ func URLContainsFold(v string) predicate.Link {
 	return predicate.Link(sql.FieldContainsFold(FieldURL, v))
 }
 
+// DescriptionEQ applies the EQ predicate on the "description" field.
+func DescriptionEQ(v string) predicate.Link {
+	return predicate.Link(sql.FieldEQ(FieldDescription, v))
+}
+
+// DescriptionNEQ applies the NEQ predicate on the "description" field.
+func DescriptionNEQ(v string) predicate.Link {
+	return predicate.Link(sql.FieldNEQ(FieldDescription, v))
+}
+
+// DescriptionIn applies the In predicate on the "description" field.
+func DescriptionIn(vs ...string) predicate.Link {
+	return predicate.Link(sql.FieldIn(FieldDescription, vs...))
+}
+
+// DescriptionNotIn applies the NotIn predicate on the "description" field.
+func DescriptionNotIn(vs ...string) predicate.Link {
+	return predicate.Link(sql.FieldNotIn(FieldDescription, vs...))
+}
+
+// DescriptionGT applies the GT predicate on the "description" field.
+func DescriptionGT(v string) predicate.Link {
+	return predicate.Link(sql.FieldGT(FieldDescription, v))
+}
+
+// DescriptionGTE applies the GTE predicate on the "description" field.
+func DescriptionGTE(v string) predicate.Link {
+	return predicate.Link(sql.FieldGTE(FieldDescription, v))
+}
+
+// DescriptionLT applies the LT predicate on the "description" field.
+func DescriptionLT(v string) predicate.Link {
+	return predicate.Link(sql.FieldLT(FieldDescription, v))
+}
+
+// DescriptionLTE applies the LTE predicate on the "description" field.
+func DescriptionLTE(v string) predicate.Link {
+	return predicate.Link(sql.FieldLTE(FieldDescription, v))
+}
+
+// DescriptionContains applies the Contains predicate on the "description" field.
+func DescriptionContains(v string) predicate.Link {
+	return predicate.Link(sql.FieldContains(FieldDescription, v))
+}
+
+// DescriptionHasPrefix applies the HasPrefix predicate on the "description" field.
+func DescriptionHasPrefix(v string) predicate.Link {
+	return predicate.Link(sql.FieldHasPrefix(FieldDescription, v))
+}
+
+// DescriptionHasSuffix applies the HasSuffix predicate on the "description" field.
+func DescriptionHasSuffix(v string) predicate.Link {
+	return predicate.Link(sql.FieldHasSuffix(FieldDescription, v))
+}
+
+// DescriptionIsNil applies the IsNil predicate on the "description" field.
+func DescriptionIsNil() predicate.Link {
+	return predicate.Link(sql.FieldIsNull(FieldDescription))
+}
+
+// DescriptionNotNil applies the NotNil predicate on the "description" field.
+func DescriptionNotNil() predicate.Link {
+	return predicate.Link(sql.FieldNotNull(FieldDescription))
+}
+
+// DescriptionEqualFold applies the EqualFold predicate on the "description" field.
+func DescriptionEqualFold(v string) predicate.Link {
+	return predicate.Link(sql.FieldEqualFold(FieldDescription, v))
+}
+
+// DescriptionContainsFold applies the ContainsFold predicate on the "description" field.
+func DescriptionContainsFold(v string) predicate.Link {
+	return predicate.Link(sql.FieldContainsFold(FieldDescription, v))
+}
+
 // IconEQ applies the EQ predicate on the "icon" field.
 func IconEQ(v string) predicate.Link {
 	return predicate.Link(sql.FieldEQ(FieldIcon, v))
@@ -335,44 +415,64 @@ func OrderLTE(v int) predicate.Link {
 	return predicate.Link(sql.FieldLTE(FieldOrder, v))
 }
 
-// ClicksCountEQ applies the EQ predicate on the "clicks_count" field.
-func ClicksCountEQ(v int) predicate.Link {
-	return predicate.Link(sql.FieldEQ(FieldClicksCount, v))
+// ClickCountEQ applies the EQ predicate on the "click_count" field.
+func ClickCountEQ(v int) predicate.Link {
+	return predicate.Link(sql.FieldEQ(FieldClickCount, v))
 }
 
-// ClicksCountNEQ applies the NEQ predicate on the "clicks_count" field.
-func ClicksCountNEQ(v int) predicate.Link {
-	return predicate.Link(sql.FieldNEQ(FieldClicksCount, v))
+// ClickCountNEQ applies the NEQ predicate on the "click_count" field.
+func ClickCountNEQ(v int) predicate.Link {
+	return predicate.Link(sql.FieldNEQ(FieldClickCount, v))
 }
 
-// ClicksCountIn applies the In predicate on the "clicks_count" field.
-func ClicksCountIn(vs ...int) predicate.Link {
-	return predicate.Link(sql.FieldIn(FieldClicksCount, vs...))
+// ClickCountIn applies the In predicate on the "click_count" field.
+func ClickCountIn(vs ...int) predicate.Link {
+	return predicate.Link(sql.FieldIn(FieldClickCount, vs...))
 }
 
-// ClicksCountNotIn applies the NotIn predicate on the "clicks_count" field.
-func ClicksCountNotIn(vs ...int) predicate.Link {
-	return predicate.Link(sql.FieldNotIn(FieldClicksCount, vs...))
+// ClickCountNotIn applies the NotIn predicate on the "click_count" field.
+func ClickCountNotIn(vs ...int) predicate.Link {
+	return predicate.Link(sql.FieldNotIn(FieldClickCount, vs...))
 }
 
-// ClicksCountGT applies the GT predicate on the "clicks_count" field.
-func ClicksCountGT(v int) predicate.Link {
-	return predicate.Link(sql.FieldGT(FieldClicksCount, v))
+// ClickCountGT applies the GT predicate on the "click_count" field.
+func ClickCountGT(v int) predicate.Link {
+	return predicate.Link(sql.FieldGT(FieldClickCount, v))
 }
 
-// ClicksCountGTE applies the GTE predicate on the "clicks_count" field.
-func ClicksCountGTE(v int) predicate.Link {
-	return predicate.Link(sql.FieldGTE(FieldClicksCount, v))
+// ClickCountGTE applies the GTE predicate on the "click_count" field.
+func ClickCountGTE(v int) predicate.Link {
+	return predicate.Link(sql.FieldGTE(FieldClickCount, v))
 }
 
-// ClicksCountLT applies the LT predicate on the "clicks_count" field.
-func ClicksCountLT(v int) predicate.Link {
-	return predicate.Link(sql.FieldLT(FieldClicksCount, v))
+// ClickCountLT applies the LT predicate on the "click_count" field.
+func ClickCountLT(v int) predicate.Link {
+	return predicate.Link(sql.FieldLT(FieldClickCount, v))
 }
 
-// ClicksCountLTE applies the LTE predicate on the "clicks_count" field.
-func ClicksCountLTE(v int) predicate.Link {
-	return predicate.Link(sql.FieldLTE(FieldClicksCount, v))
+// ClickCountLTE applies the LTE predicate on the "click_count" field.
+func ClickCountLTE(v int) predicate.Link {
+	return predicate.Link(sql.FieldLTE(FieldClickCount, v))
+}
+
+// StatusEQ applies the EQ predicate on the "status" field.
+func StatusEQ(v Status) predicate.Link {
+	return predicate.Link(sql.FieldEQ(FieldStatus, v))
+}
+
+// StatusNEQ applies the NEQ predicate on the "status" field.
+func StatusNEQ(v Status) predicate.Link {
+	return predicate.Link(sql.FieldNEQ(FieldStatus, v))
+}
+
+// StatusIn applies the In predicate on the "status" field.
+func StatusIn(vs ...Status) predicate.Link {
+	return predicate.Link(sql.FieldIn(FieldStatus, vs...))
+}
+
+// StatusNotIn applies the NotIn predicate on the "status" field.
+func StatusNotIn(vs ...Status) predicate.Link {
+	return predicate.Link(sql.FieldNotIn(FieldStatus, vs...))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
@@ -455,24 +555,27 @@ func UpdatedAtLTE(v time.Time) predicate.Link {
 	return predicate.Link(sql.FieldLTE(FieldUpdatedAt, v))
 }
 
-// StatusEQ applies the EQ predicate on the "status" field.
-func StatusEQ(v Status) predicate.Link {
-	return predicate.Link(sql.FieldEQ(FieldStatus, v))
+// HasUser applies the HasEdge predicate on the "user" edge.
+func HasUser() predicate.Link {
+	return predicate.Link(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, UserTable, UserColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
 }
 
-// StatusNEQ applies the NEQ predicate on the "status" field.
-func StatusNEQ(v Status) predicate.Link {
-	return predicate.Link(sql.FieldNEQ(FieldStatus, v))
-}
-
-// StatusIn applies the In predicate on the "status" field.
-func StatusIn(vs ...Status) predicate.Link {
-	return predicate.Link(sql.FieldIn(FieldStatus, vs...))
-}
-
-// StatusNotIn applies the NotIn predicate on the "status" field.
-func StatusNotIn(vs ...Status) predicate.Link {
-	return predicate.Link(sql.FieldNotIn(FieldStatus, vs...))
+// HasUserWith applies the HasEdge predicate on the "user" edge with a given conditions (other predicates).
+func HasUserWith(preds ...predicate.User) predicate.Link {
+	return predicate.Link(func(s *sql.Selector) {
+		step := newUserStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
 }
 
 // HasProfile applies the HasEdge predicate on the "profile" edge.
@@ -490,29 +593,6 @@ func HasProfile() predicate.Link {
 func HasProfileWith(preds ...predicate.Profile) predicate.Link {
 	return predicate.Link(func(s *sql.Selector) {
 		step := newProfileStep()
-		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
-			for _, p := range preds {
-				p(s)
-			}
-		})
-	})
-}
-
-// HasUser applies the HasEdge predicate on the "user" edge.
-func HasUser() predicate.Link {
-	return predicate.Link(func(s *sql.Selector) {
-		step := sqlgraph.NewStep(
-			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, UserTable, UserColumn),
-		)
-		sqlgraph.HasNeighbors(s, step)
-	})
-}
-
-// HasUserWith applies the HasEdge predicate on the "user" edge with a given conditions (other predicates).
-func HasUserWith(preds ...predicate.User) predicate.Link {
-	return predicate.Link(func(s *sql.Selector) {
-		step := newUserStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

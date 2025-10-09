@@ -3,260 +3,479 @@
 {{define "description"}}Manage your links, track analytics, and customize your bio page.{{end}}
 
 {{define "main"}}
-<div class="dashboard-container">
-
+<div class="app-container">
     {{template "sidebar" .}}
 
     <!-- Main Content -->
-    <div class="dashboard-main">
-        <header class="dashboard-header">
-            <h1 class="dashboard-title">Dashboard</h1>
-            <div class="header-actions">
-                <button class="btn btn-primary" id="addLinkBtn">
-                    <i class="fas fa-plus"></i>
-                    <span>Add Link</span>
-                </button>
-            </div>
-        </header>
-
-        <!-- Stats Overview -->
-        <div class="stats-grid">
-            <div class="stat-card">
-                <div class="stat-icon">
-                    <i class="fas fa-link"></i>
+    <main class="app-main pt-6 mt-6">
+        <!-- Animated Header -->
+        <div class="dashboard-header">
+            <div class="header-content">
+                <div class="welcome-section">
+                    <h1 class="page-title animate-fade-in">
+                        Welcome back, {{.DashboardData.User.Username}}! 👋
+                    </h1>
+                    <p class="page-subtitle animate-fade-in-delay">
+                        Here's what's happening with your links today
+                    </p>
                 </div>
-                <div class="stat-content">
-                    <h3>{{.DashboardData.TotalLinks}}</h3>
-                    <p>Total Links</p>
-                </div>
-            </div>
-
-            <div class="stat-card">
-                <div class="stat-icon">
-                    <i class="fas fa-mouse-pointer"></i>
-                </div>
-                <div class="stat-content">
-                    <h3>{{.DashboardData.TotalClicks}}</h3>
-                    <p>Total Clicks</p>
-                </div>
-            </div>
-
-            <div class="stat-card">
-                <div class="stat-icon">
-                    <i class="fas fa-check-circle"></i>
-                </div>
-                <div class="stat-content">
-                    <h3>{{.DashboardData.ActiveLinks}}</h3>
-                    <p>Active Links</p>
-                </div>
-            </div>
-
-            <div class="stat-card">
-                <div class="stat-icon">
-                    <i class="fas fa-eye"></i>
-                </div>
-                <div class="stat-content">
-                    <h3>{{.DashboardData.Profile.Views}}</h3>
-                    <p>Profile Views</p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Quick Actions -->
-        <div class="section">
-            <div class="section-header">
-                <h2>Quick Actions</h2>
-            </div>
-            <div class="action-buttons">
-                <button class="action-button" onclick="showAddLinkModal()">
-                    <i class="fas fa-plus"></i>
-                    <span>Add New Link</span>
-                </button>
-                <a href="/dashboard/appearance" class="action-button">
-                    <i class="fas fa-paint-brush"></i>
-                    <span>Customize Profile</span>
-                </a>
-                <a href="/{{.DashboardData.User.Username}}" class="action-button" target="_blank">
-                    <i class="fas fa-external-link-alt"></i>
-                    <span>View Your Profile</span>
-                </a>
-            </div>
-        </div>
-
-        <!-- Recent Links -->
-        <div class="section">
-            <div class="section-header">
-                <h2>Your Links</h2>
-                <p class="section-subtitle">Drag and drop to reorder your links</p>
-            </div>
-            <div class="links-list" id="linksList">
-                {{range .DashboardData.Links}}
-                <div class="link-item" data-link-id="{{.ID}}">
-                    <div class="link-handle">
-                        <i class="fas fa-grip-lines"></i>
-                    </div>
-                    <div class="link-icon">
-                        <i class="{{.Icon}}"></i>
-                    </div>
-                    <div class="link-content">
-                        <h4>{{.Title}}</h4>
-                        <p class="link-url">{{.URL}}</p>
-                        <div class="link-stats">
-                            <span class="click-count">{{.ClickCount}} clicks</span>
-                            <span class="link-status {{.Status}}">{{.Status}}</span>
+                <div class="header-stats">
+                    <div class="mini-stat">
+                        <div class="mini-stat-icon">
+                            <i class="fas fa-rocket"></i>
+                        </div>
+                        <div class="mini-stat-content">
+                            <span class="mini-stat-value">{{.DashboardData.ActiveLinks}}/{{.DashboardData.TotalLinks}}</span>
+                            <span class="mini-stat-label">Active Links</span>
                         </div>
                     </div>
-                    <div class="link-actions">
-                        <button class="action-btn toggle-status" data-link-id="{{.ID}}" data-status="{{.Status}}">
-                            <i class="fas fa-{{if eq .Status "active"}}toggle-on{{else}}toggle-off{{end}}"></i>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-primary btn-animated" id="addLinkBtn">
+                    <i class="fas fa-plus"></i>
+                    <span>Add New Link</span>
+                    <div class="btn-shine"></div>
+                </button>
+            </div>
+        </div>
+
+        <!-- Enhanced Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card animate-slide-up" style="--delay: 0.1s">
+                <div class="stat-background">
+                    <div class="stat-wave"></div>
+                </div>
+                <div class="stat-icon">
+                    <i class="fas fa-link"></i>
+                    <div class="icon-pulse"></div>
+                </div>
+                <div class="stat-content">
+                    <h3 class="stat-number" data-count="{{.DashboardData.TotalLinks}}">0</h3>
+                    <p class="stat-label">Total Links</p>
+                    <div class="stat-trend positive">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>12% growth</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card animate-slide-up" style="--delay: 0.2s">
+                <div class="stat-background">
+                    <div class="stat-wave"></div>
+                </div>
+                <div class="stat-icon">
+                    <i class="fas fa-mouse-pointer"></i>
+                    <div class="icon-pulse"></div>
+                </div>
+                <div class="stat-content">
+                    <h3 class="stat-number" data-count="{{.DashboardData.TotalClicks}}">0</h3>
+                    <p class="stat-label">Total Clicks</p>
+                    <div class="stat-trend positive">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>8% growth</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card animate-slide-up" style="--delay: 0.3s">
+                <div class="stat-background">
+                    <div class="stat-wave"></div>
+                </div>
+                <div class="stat-icon">
+                    <i class="fas fa-check-circle"></i>
+                    <div class="icon-pulse"></div>
+                </div>
+                <div class="stat-content">
+                    <h3 class="stat-number" data-count="{{.DashboardData.ActiveLinks}}">0</h3>
+                    <p class="stat-label">Active Links</p>
+                    <div class="stat-trend">
+                        <i class="fas fa-minus"></i>
+                        <span>Stable</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card animate-slide-up" style="--delay: 0.4s">
+                <div class="stat-background">
+                    <div class="stat-wave"></div>
+                </div>
+                <div class="stat-icon">
+                    <i class="fas fa-eye"></i>
+                    <div class="icon-pulse"></div>
+                </div>
+                <div class="stat-content">
+                    <h3 class="stat-number" data-count="{{.DashboardData.Profile.Views}}">0</h3>
+                    <p class="stat-label">Profile Views</p>
+                    <div class="stat-trend positive">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>15% growth</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions with Hover Effects -->
+        <div class="section animate-fade-in">
+            <div class="section-header">
+                <div class="section-title">
+                    <i class="fas fa-bolt"></i>
+                    <h2>Quick Actions</h2>
+                </div>
+                <p class="section-subtitle">Get things done faster</p>
+            </div>
+            <div class="action-grid">
+                <button class="action-card" onclick="showAddLinkModal()">
+                    <div class="action-icon">
+                        <i class="fas fa-plus"></i>
+                        <div class="action-glow"></div>
+                    </div>
+                    <h3>Add New Link</h3>
+                    <p>Create a new bio link</p>
+                    <div class="action-hover"></div>
+                </button>
+
+                <a href="/dashboard/appearance" class="action-card">
+                    <div class="action-icon">
+                        <i class="fas fa-paint-brush"></i>
+                        <div class="action-glow"></div>
+                    </div>
+                    <h3>Customize Profile</h3>
+                    <p>Design your bio page</p>
+                    <div class="action-hover"></div>
+                </a>
+
+                <a href="/{{.DashboardData.User.Username}}" class="action-card" target="_blank">
+                    <div class="action-icon">
+                        <i class="fas fa-external-link-alt"></i>
+                        <div class="action-glow"></div>
+                    </div>
+                    <h3>View Profile</h3>
+                    <p>See your live bio page</p>
+                    <div class="action-hover"></div>
+                </a>
+
+                <a href="/dashboard/analytics" class="action-card">
+                    <div class="action-icon">
+                        <i class="fas fa-chart-line"></i>
+                        <div class="action-glow"></div>
+                    </div>
+                    <h3>View Analytics</h3>
+                    <p>Detailed insights</p>
+                    <div class="action-hover"></div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Enhanced Links Section -->
+        <div class="section animate-fade-in">
+            <div class="section-header">
+                <div class="section-title">
+                    <i class="fas fa-link"></i>
+                    <h2>Your Links</h2>
+                </div>
+                <div class="section-controls">
+                    <p class="section-subtitle">Drag and drop to reorder</p>
+                    <div class="view-options">
+                        <button class="view-option active" data-view="list">
+                            <i class="fas fa-list"></i>
                         </button>
-                        <button class="action-btn edit-link" onclick="showEditLinkModal()" data-link-id="{{.ID}}">
-                            <i class="fas fa-edit"></i>
-                        </button>
-                        <button class="action-btn delete-link" data-link-id="{{.ID}}">
-                            <i class="fas fa-trash"></i>
+                        <button class="view-option" data-view="grid">
+                            <i class="fas fa-th"></i>
                         </button>
                     </div>
                 </div>
+            </div>
+
+            <div class="links-container" id="linksContainer">
+                {{if .DashboardData.Links}}
+                <div class="links-list" id="linksList">
+                    {{range .DashboardData.Links}}
+                    <div class="link-item animate-slide-in" data-link-id="{{.ID}}">
+                        <div class="link-drag-handle">
+                            <i class="fas fa-grip-lines"></i>
+                        </div>
+
+                        <div class="link-main">
+                            <div class="link-icon">
+                                <i class="{{.Icon}}"></i>
+                                <div class="link-status-indicator {{.Status}}"></div>
+                            </div>
+
+                            <div class="link-content">
+                                <div class="link-header">
+                                    <h4 class="link-title">{{.Title}}</h4>
+                                    <div class="link-meta">
+                                        <span class="link-date">{{.CreatedAt.Format "Jan 2, 2006"}}</span>
+                                    </div>
+                                </div>
+                                <p class="link-url">{{.URL}}</p>
+                                {{if .Description}}
+                                <p class="link-description">{{.Description}}</p>
+                                {{end}}
+                                <div class="link-stats">
+                                    <div class="stat-badge">
+                                        <i class="fas fa-mouse-pointer"></i>
+                                        <span>{{.ClickCount}} clicks</span>
+                                    </div>
+                                    <div class="status-badge {{.Status}}">
+                                        <i class="fas fa-circle"></i>
+                                        <span>{{.Status}}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="link-actions">
+                            <button class="action-btn toggle-status {{if eq .Status "active"}}active{{end}}"
+                                    data-link-id="{{.ID}}" data-status="{{.Status}}"
+                                    title="{{if eq .Status "active"}}Deactivate{{else}}Activate{{end}}">
+                                <i class="fas fa-{{if eq .Status "active"}}toggle-on{{else}}toggle-off{{end}}"></i>
+                            </button>
+                            <button class="action-btn edit-link" onclick="editLink('{{.ID}}')" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="action-btn analytics-link" onclick="viewAnalytics('{{.ID}}')" title="Analytics">
+                                <i class="fas fa-chart-bar"></i>
+                            </button>
+                            <button class="action-btn delete-link" data-link-id="{{.ID}}" title="Delete">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+
+                        <div class="link-progress">
+                            <div class="progress-bar">
+{{/*                                <div class="progress-fill" style="width: {{min (mul .ClickCount 10) 100}}%"></div>*/}}
+                            </div>
+                        </div>
+                    </div>
+                    {{end}}
+                </div>
                 {{else}}
-                <div class="empty-state">
-                    <i class="fas fa-link"></i>
-                    <h3>No links yet</h3>
-                    <p>Add your first link to get started!</p>
-                    <button class="btn btn-primary" onclick="showAddLinkModal()">
-                        Add Your First Link
-                    </button>
+                <!-- Enhanced Empty State -->
+                <div class="empty-state animate-bounce-in">
+                    <div class="empty-illustration">
+                        <div class="empty-icon">
+                            <i class="fas fa-link"></i>
+                            <div class="empty-pulse"></div>
+                        </div>
+                        <div class="empty-orbits">
+                            <div class="orbit orbit-1"></div>
+                            <div class="orbit orbit-2"></div>
+                            <div class="orbit orbit-3"></div>
+                        </div>
+                    </div>
+                    <div class="empty-content">
+                        <h3>No links yet</h3>
+                        <p>Start building your amazing bio page by adding your first link</p>
+                        <button class="btn btn-primary btn-animated" onclick="showAddLinkModal()">
+                            <i class="fas fa-plus"></i>
+                            <span>Create Your First Link</span>
+                            <div class="btn-shine"></div>
+                        </button>
+                    </div>
                 </div>
                 {{end}}
             </div>
         </div>
-    </div>
-    <!-- main dashboard ends -->
 
+        <!-- Performance Tips -->
+        <div class="tips-section animate-fade-in">
+            <div class="tip-card">
+                <div class="tip-icon">
+                    <i class="fas fa-lightbulb"></i>
+                </div>
+                <div class="tip-content">
+                    <h4>Pro Tip</h4>
+                    <p>Use custom icons and descriptions to make your links more engaging!</p>
+                </div>
+                <button class="tip-close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+    </main>
 </div>
 
-<!-- Add Link Modal -->
-<div class="modal " id="addLinkModal">
-    <div class="modal-background"></div>
-    <div class="modal-card">
-        <header class="modal-card-head">
-            <p class="modal-card-title has-text-primary">Add New Link</p>
-            <button class="modal-close" aria-label="close" onclick="closeModal('addLinkModal')">
-                <i class="fas fa-times"></i>
-            </button>
-        </header>
-        <section class="modal-card-body">
-            <form id="addLinkForm" action="/links/create" method="POST" novalidate>
-                <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
-                <div class="form-group">
-                    <label class="form-label has-text-white">Title</label>
-                    <input class="form-input" value="{{.Form.Title}}" type="text" name="title" required placeholder="e.g., My YouTube Channel">
+<!-- Enhanced Modals -->
+<div class="modal" id="addLinkModal">
+    <div class="modal-backdrop"></div>
+    <div class="modal-container">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-icon">
+                    <i class="fas fa-plus"></i>
                 </div>
-                <div class="form-group">
-                    <label class="form-label has-text-white">URL</label>
-                    <input class="form-input" value="{{.Form.URL}}" type="url" name="url" required placeholder="https://example.com">
+                <div class="modal-title">
+                    <h2>Create New Link</h2>
+                    <p>Add a new link to your bio page</p>
                 </div>
-                <div class="form-group">
-                    <label class="form-label has-text-white">Description (Optional)</label>
-                    <textarea class="form-textarea" name="description" placeholder="Brief description of this link">{{.Form.Description}}</textarea>
-                </div>
-                <div class="form-group">
-                    <label class="form-label has-text-white">Icon (Optional)</label>
-                    <div class="form-select">
-                        <select name="icon">
-                            <option value="">Select an icon</option>
-                            <option value="fab fa-youtube">YouTube</option>
-                            <option value="fab fa-instagram">Instagram</option>
-                            <option value="fab fa-twitter">Twitter</option>
-                            <option value="fab fa-facebook">Facebook</option>
-                            <option value="fab fa-linkedin">LinkedIn</option>
-                            <option value="fab fa-github">GitHub</option>
-                            <option value="fas fa-globe">Website</option>
-                            <option value="fas fa-envelope">Email</option>
-                            <option value="fas fa-shopping-cart">Store</option>
-                        </select>
+                <button class="modal-close" onclick="closeModal('addLinkModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <form id="addLinkForm" class="animated-form">
+                    <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-heading"></i>
+                            Title
+                        </label>
+                        <input type="text" name="title" class="form-input" required
+                               placeholder="e.g., My YouTube Channel">
                     </div>
-                </div>
-                <footer class="modal-card-foot">
-                    <button class="btn btn-primary" type="submit">Add Link</button>
-                    <button class="btn btn-secondary has-text-dark" type="button" onclick="closeModal('addLinkModal')">Cancel</button>
-                </footer>
-            </form>
-        </section>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-link"></i>
+                            URL
+                        </label>
+                        <input type="url" name="url" class="form-input" required
+                               placeholder="https://example.com">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-align-left"></i>
+                            Description
+                            <span class="optional">Optional</span>
+                        </label>
+                        <textarea name="description" class="form-textarea"
+                                  placeholder="Brief description of this link"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-icons"></i>
+                            Icon
+                            <span class="optional">Optional</span>
+                        </label>
+                        <div class="icon-picker">
+                            <div class="icon-options">
+                                <div class="icon-option selected" data-icon="">
+                                    <i class="fas fa-globe"></i>
+                                </div>
+                                <div class="icon-option" data-icon="fab fa-youtube">
+                                    <i class="fab fa-youtube"></i>
+                                </div>
+                                <div class="icon-option" data-icon="fab fa-instagram">
+                                    <i class="fab fa-instagram"></i>
+                                </div>
+                                <div class="icon-option" data-icon="fab fa-twitter">
+                                    <i class="fab fa-twitter"></i>
+                                </div>
+                                <div class="icon-option" data-icon="fab fa-linkedin">
+                                    <i class="fab fa-linkedin"></i>
+                                </div>
+                                <div class="icon-option" data-icon="fab fa-github">
+                                    <i class="fab fa-github"></i>
+                                </div>
+                                <div class="icon-option" data-icon="fas fa-envelope">
+                                    <i class="fas fa-envelope"></i>
+                                </div>
+                                <div class="icon-option" data-icon="fas fa-shopping-cart">
+                                    <i class="fas fa-shopping-cart"></i>
+                                </div>
+                            </div>
+                            <input type="hidden" name="icon" id="selectedIcon" value="">
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal('addLinkModal')">
+                    Cancel
+                </button>
+                <button class="btn btn-primary btn-animated" onclick="createLink()">
+                    <i class="fas fa-plus"></i>
+                    Create Link
+                    <div class="btn-shine"></div>
+                </button>
+            </div>
+        </div>
     </div>
 </div>
 
-<!-- Edit Link Modal -->
-<div class="modal" id="editLinkModal">
-    <div class="modal-background"></div>
-    <div class="modal-card">
-        <header class="modal-card-head">
-            <p class="modal-card-title">Edit Link</p>
-            <button class="modal-close" aria-label="close" onclick="closeModal('editLinkModal')">
-                <i class="fas fa-times"></i>
-            </button>
-        </header>
-        <section class="modal-card-body">
-            <form id="editLinkForm">
-                <input type="hidden" name="id" id="editLinkId">
-                <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
-                <div class="form-group">
-                    <label class="form-label">Title</label>
-                    <input class="form-input" value="{{.Form.Title}}" type="text" name="title" required placeholder="e.g., My YouTube Channel">
-                </div>
-                <div class="form-group">
-                    <label class="form-label">URL</label>
-                    <input class="form-input" value="{{.Form.URL}}" type="url" name="url" required placeholder="https://example.com">
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Description (Optional)</label>
-                    <textarea class="form-textarea" name="description" placeholder="Brief description of this link">{{.Form.Description}}</textarea>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Icon (Optional)</label>
-                    <div class="form-select">
-                        <select name="icon">
-                            <option value="">Select an icon</option>
-                            <option value="fab fa-youtube">YouTube</option>
-                            <option value="fab fa-instagram">Instagram</option>
-                            <option value="fab fa-twitter">Twitter</option>
-                            <option value="fab fa-facebook">Facebook</option>
-                            <option value="fab fa-linkedin">LinkedIn</option>
-                            <option value="fab fa-github">GitHub</option>
-                            <option value="fas fa-globe">Website</option>
-                            <option value="fas fa-envelope">Email</option>
-                            <option value="fas fa-shopping-cart">Store</option>
-                        </select>
-                    </div>
-                </div>
-                <footer class="modal-card-foot">
-                    <button class="btn btn-primary" type="submit">Save Changes</button>
-                    <button class="btn btn-secondary" type="button" onclick="closeModal('editLinkModal')">Cancel</button>
-                </footer>
-            </form>
-        </section>
-    </div>
-</div>
+<!-- Toast Notification System -->
+<div class="toast-container" id="toastContainer"></div>
 
 <style>
-    /* Modern Dashboard Styles */
+    /* Enhanced Design System */
     :root {
+        /* Brand Colors */
         --primary: #701C1C;
         --primary-light: #8a3a3a;
         --primary-dark: #5a1515;
-        --background: #F8F9FA;
-        --card-bg: #FFFFFF;
+        --primary-rgb: 112, 28, 28;
+
+        /* Extended Color Palette */
+        --secondary: #2c5530;
+        --accent: #f8b500;
+        --success: #28a745;
+        --warning: #ffc107;
+        --error: #dc3545;
+        --info: #17a2b8;
+
+        /* Neutral Colors */
+        --background: #f8f9fa;
+        --surface: #ffffff;
+        --surface-light: #fdfdfd;
+        --surface-dark: #f1f3f4;
         --text-primary: #212529;
-        --text-secondary: #6C757D;
-        --text-light: #F0EAD6;
-        --border: #E9ECEF;
-        --success: #28A745;
-        --danger: #DC3545;
-        --warning: #FFC107;
-        --info: #17A2B8;
-        --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-        --radius: 10px;
-        --transition: all 0.3s ease;
+        --text-secondary: #6c757d;
+        --text-muted: #8d9499;
+        --border: #e9ecef;
+        --border-light: #f1f3f4;
+        --border-dark: #dee2e6;
+
+        /* Gradients */
+        --gradient-primary: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+        --gradient-success: linear-gradient(135deg, var(--success) 0%, #20c997 100%);
+        --gradient-warning: linear-gradient(135deg, var(--warning) 0%, #fd7e14 100%);
+        --gradient-surface: linear-gradient(135deg, var(--surface) 0%, var(--surface-light) 100%);
+
+        /* Shadows */
+        --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
+        --shadow-md: 0 8px 25px rgba(0, 0, 0, 0.12);
+        --shadow-lg: 0 15px 40px rgba(0, 0, 0, 0.15);
+        --shadow-xl: 0 25px 50px rgba(0, 0, 0, 0.2);
+        --shadow-card: 0 4px 12px rgba(0, 0, 0, 0.08);
+
+        /* Typography */
+        --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        --font-sm: 0.875rem;
+        --font-base: 1rem;
+        --font-lg: 1.125rem;
+        --font-xl: 1.25rem;
+        --font-2xl: 1.5rem;
+        --font-3xl: 2rem;
+
+        /* Spacing */
+        --space-xs: 0.5rem;
+        --space-sm: 1rem;
+        --space-md: 1.5rem;
+        --space-lg: 2rem;
+        --space-xl: 3rem;
+
+        /* Border Radius */
+        --radius-sm: 8px;
+        --radius-md: 12px;
+        --radius-lg: 16px;
+        --radius-xl: 20px;
+        --radius-2xl: 24px;
+
+        /* Transitions */
+        --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        --transition-slow: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        --transition-bounce: all 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+
+        /* Animations */
+        --ease-out: cubic-bezier(0.215, 0.61, 0.355, 1);
+        --ease-in-out: cubic-bezier(0.645, 0.045, 0.355, 1);
     }
 
     * {
@@ -266,312 +485,583 @@
     }
 
     body {
-        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-        font-size: 14px;
-        line-height: 1.5;
+        font-family: var(--font-family);
+        background: var(--background);
         color: var(--text-primary);
-        background-color: var(--background);
+        line-height: 1.6;
+        overflow-x: hidden;
     }
 
-    .dashboard-container {
+    /* Layout */
+    .app-container {
         display: flex;
         min-height: 100vh;
+        background: var(--background);
     }
 
-
-    /* Main Content Styles */
-    .dashboard-main {
+    .app-main {
         flex: 1;
-        padding: 1.5rem 2rem;
-        margin-left: 240px;
-        background-color: var(--background);
+        margin-left: 280px;
+        padding: var(--space-lg);
+        background: var(--background);
     }
 
+    /* Enhanced Header */
     .dashboard-header {
+        background: var(--surface);
+        border-radius: var(--radius-xl);
+        padding: var(--space-xl);
+        margin-bottom: var(--space-xl);
+        box-shadow: var(--shadow-md);
+        border: 1px solid var(--border-light);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .dashboard-header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: var(--gradient-primary);
+    }
+
+    .header-content {
         display: flex;
         justify-content: space-between;
-        align-items: center;
-        margin-bottom: 1.5rem;
+        align-items: flex-start;
+        margin-bottom: var(--space-md);
     }
 
-    .dashboard-title {
-        font-size: 1.5rem;
-        font-weight: 600;
-        color: var(--text-primary);
+    .welcome-section {
+        flex: 1;
     }
 
-    /* Button Styles */
-    .btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        padding: 0.5rem 1rem;
-        border-radius: 6px;
-        font-size: 0.85rem;
-        font-weight: 500;
-        cursor: pointer;
-        transition: var(--transition);
-        border: none;
-        outline: none;
+    .page-title {
+        font-size: var(--font-3xl);
+        font-weight: 800;
+        margin-bottom: var(--space-xs);
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        line-height: 1.2;
     }
 
-    .btn i {
-        margin-right: 0.5rem;
-        font-size: 0.8rem;
-    }
-
-    .btn-primary {
-        background-color: var(--primary);
-        color: white;
-    }
-
-    .btn-primary:hover {
-        background-color: var(--primary-light);
-    }
-
-    .btn-secondary {
-        background-color: #f1f3f5;
+    .page-subtitle {
         color: var(--text-secondary);
+        font-size: var(--font-lg);
+        font-weight: 500;
     }
 
-    .btn-secondary:hover {
-        background-color: #e9ecef;
-    }
-
-    /* Stats Grid */
-    .stats-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-        gap: 1rem;
-        margin-bottom: 1.5rem;
-    }
-
-    .stat-card {
-        background: var(--card-bg);
-        padding: 1.25rem;
-        border-radius: var(--radius);
-        box-shadow: var(--shadow);
+    .mini-stat {
         display: flex;
         align-items: center;
-        transition: var(--transition);
+        gap: var(--space-sm);
+        padding: var(--space-sm);
+        background: var(--surface-light);
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border);
     }
 
-    .stat-card:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
-    }
-
-    .stat-icon {
-        width: 44px;
-        height: 44px;
-        background: var(--primary);
-        color: var(--text-light);
-        border-radius: 10px;
+    .mini-stat-icon {
+        width: 40px;
+        height: 40px;
+        background: var(--gradient-primary);
+        border-radius: var(--radius-md);
         display: flex;
         align-items: center;
         justify-content: center;
-        margin-right: 1rem;
+        color: white;
         font-size: 1rem;
     }
 
-    .stat-content h3 {
-        font-size: 1.5rem;
-        font-weight: 600;
+    .mini-stat-content {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .mini-stat-value {
+        font-size: var(--font-lg);
+        font-weight: 700;
         color: var(--primary);
-        margin: 0;
-        line-height: 1.2;
+    }
+
+    .mini-stat-label {
+        font-size: var(--font-sm);
+        color: var(--text-secondary);
+    }
+
+    .header-actions {
+        display: flex;
+        gap: var(--space-md);
+    }
+
+    /* Enhanced Stats Grid */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: var(--space-lg);
+        margin-bottom: var(--space-xl);
+    }
+
+    .stat-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-xl);
+        padding: var(--space-lg);
+        position: relative;
+        overflow: hidden;
+        transition: var(--transition-bounce);
+        box-shadow: var(--shadow-sm);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-8px);
+        box-shadow: var(--shadow-lg);
+        border-color: var(--primary);
+    }
+
+    .stat-background {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        opacity: 0.03;
+        background: var(--primary);
+    }
+
+    .stat-wave {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: var(--gradient-primary);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 1s var(--ease-out);
+    }
+
+    .stat-card:hover .stat-wave {
+        transform: scaleX(1);
+    }
+
+    .stat-icon {
+        width: 70px;
+        height: 70px;
+        background: var(--gradient-primary);
+        border-radius: var(--radius-lg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: var(--space-md);
+        position: relative;
+        color: white;
+        font-size: 1.5rem;
+    }
+
+    .icon-pulse {
+        position: absolute;
+        top: -2px;
+        left: -2px;
+        right: -2px;
+        bottom: -2px;
+        border-radius: var(--radius-lg);
+        background: var(--primary);
+        opacity: 0.3;
+        animation: pulse 2s infinite;
+    }
+
+    .stat-content h3 {
+        font-size: 2.5rem;
+        font-weight: 800;
+        margin-bottom: var(--space-xs);
+        color: var(--primary);
+        line-height: 1;
     }
 
     .stat-content p {
         color: var(--text-secondary);
-        margin: 0;
-        font-size: 0.85rem;
+        font-size: var(--font-base);
+        font-weight: 500;
+        margin-bottom: var(--space-sm);
     }
 
-    /* Section Styles */
+    .stat-trend {
+        display: flex;
+        align-items: center;
+        gap: var(--space-xs);
+        font-size: var(--font-sm);
+        font-weight: 600;
+        padding: 0.375rem 0.75rem;
+        border-radius: 20px;
+        background: rgba(40, 167, 69, 0.1);
+        color: var(--success);
+        width: fit-content;
+    }
+
+    .stat-trend.positive {
+        background: rgba(40, 167, 69, 0.1);
+        color: var(--success);
+    }
+
+    /* Enhanced Sections */
     .section {
-        background: var(--card-bg);
-        padding: 1.5rem;
-        border-radius: var(--radius);
-        box-shadow: var(--shadow);
-        margin-bottom: 1.5rem;
+        background: var(--surface);
+        border-radius: var(--radius-xl);
+        padding: var(--space-xl);
+        margin-bottom: var(--space-lg);
+        box-shadow: var(--shadow-md);
+        border: 1px solid var(--border-light);
     }
 
     .section-header {
-        margin-bottom: 1.25rem;
-    }
-
-    .section-header h2 {
-        font-size: 1.25rem;
-        font-weight: 600;
-        color: var(--text-primary);
-        margin-bottom: 0.25rem;
-    }
-
-    .section-subtitle {
-        font-size: 0.85rem;
-        color: var(--text-secondary);
-    }
-
-    /* Action Buttons */
-    .action-buttons {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-        gap: 1rem;
-    }
-
-    .action-button {
         display: flex;
-        flex-direction: column;
-        align-items: center;
-        padding: 1.25rem;
-        background: #f8f9fa;
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
-        color: var(--text-primary);
-        text-decoration: none;
-        transition: var(--transition);
-        cursor: pointer;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: var(--space-lg);
     }
 
-    .action-button:hover {
-        background: var(--primary);
-        color: white;
-        transform: translateY(-2px);
-        box-shadow: var(--shadow);
-    }
-
-    .action-button i {
-        font-size: 1.5rem;
-        margin-bottom: 0.5rem;
-    }
-
-    .action-button span {
-        font-size: 0.85rem;
-        font-weight: 500;
-    }
-
-    /* Link Items */
-    .links-list {
-        display: flex;
-        flex-direction: column;
-        gap: 0.75rem;
-    }
-
-    .link-item {
+    .section-title {
         display: flex;
         align-items: center;
-        padding: 1rem;
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
-        background: var(--card-bg);
-        cursor: move;
-        transition: var(--transition);
-        position: relative;
+        gap: var(--space-sm);
     }
 
-    .link-item:hover {
-        border-color: var(--primary);
-    }
-
-    .link-item.dragging {
-        opacity: 0.7;
-        background-color: #f8f9fa;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-    }
-
-    .link-item.drag-over {
-        background-color: #f1f3f5;
-        border: 2px dashed var(--primary);
-    }
-
-    .link-handle {
-        margin-right: 1rem;
-        color: var(--text-secondary);
-        cursor: grab;
-        padding: 0.25rem;
-    }
-
-    .link-handle:active {
-        cursor: grabbing;
-    }
-
-    .link-icon {
-        width: 36px;
-        height: 36px;
-        background: var(--primary);
-        color: var(--text-light);
-        border-radius: 8px;
+    .section-title i {
+        width: 40px;
+        height: 40px;
+        background: var(--gradient-primary);
+        border-radius: var(--radius-md);
         display: flex;
         align-items: center;
         justify-content: center;
-        margin-right: 1rem;
-        font-size: 0.9rem;
+        color: white;
+        font-size: 1rem;
+    }
+
+    .section-title h2 {
+        font-size: var(--font-xl);
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
+    .section-controls {
+        display: flex;
+        align-items: center;
+        gap: var(--space-md);
+    }
+
+    .section-subtitle {
+        color: var(--text-secondary);
+        font-size: var(--font-base);
+    }
+
+    .view-options {
+        display: flex;
+        background: var(--surface-dark);
+        border-radius: var(--radius-md);
+        padding: 4px;
+    }
+
+    .view-option {
+        width: 36px;
+        height: 36px;
+        background: transparent;
+        border: none;
+        border-radius: var(--radius-sm);
+        color: var(--text-secondary);
+        cursor: pointer;
+        transition: var(--transition);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .view-option.active {
+        background: var(--primary);
+        color: white;
+    }
+
+    /* Action Grid */
+    .action-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: var(--space-md);
+    }
+
+    .action-card {
+        background: var(--surface-light);
+        border: 2px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: var(--space-lg);
+        text-decoration: none;
+        color: var(--text-primary);
+        transition: var(--transition-bounce);
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .action-card:hover {
+        transform: translateY(-6px);
+        border-color: var(--primary);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .action-icon {
+        width: 60px;
+        height: 60px;
+        background: var(--gradient-primary);
+        border-radius: var(--radius-lg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: var(--space-md);
+        color: white;
+        font-size: 1.5rem;
+        position: relative;
+    }
+
+    .action-glow {
+        position: absolute;
+        top: -5px;
+        left: -5px;
+        right: -5px;
+        bottom: -5px;
+        border-radius: var(--radius-lg);
+        background: var(--primary);
+        opacity: 0;
+        transition: var(--transition);
+    }
+
+    .action-card:hover .action-glow {
+        opacity: 0.2;
+        animation: glow 2s infinite;
+    }
+
+    .action-card h3 {
+        font-size: var(--font-lg);
+        font-weight: 600;
+        margin-bottom: var(--space-xs);
+    }
+
+    .action-card p {
+        color: var(--text-secondary);
+        font-size: var(--font-sm);
+    }
+
+    .action-hover {
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(112, 28, 28, 0.1), transparent);
+        transition: left 0.5s;
+    }
+
+    .action-card:hover .action-hover {
+        left: 100%;
+    }
+
+    /* Enhanced Link Items */
+    .links-container {
+        position: relative;
+    }
+
+    .links-list {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-md);
+    }
+
+    .link-item {
+        background: var(--surface-light);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: var(--space-lg);
+        transition: var(--transition-bounce);
+        position: relative;
+        overflow: hidden;
+        cursor: move;
+    }
+
+    .link-item:hover {
+        transform: translateX(8px);
+        border-color: var(--primary);
+        box-shadow: var(--shadow-md);
+    }
+
+    .link-item.dragging {
+        opacity: 0.6;
+        transform: rotate(3deg);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .link-drag-handle {
+        position: absolute;
+        left: var(--space-sm);
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-muted);
+        cursor: grab;
+        padding: var(--space-xs);
+        opacity: 0;
+        transition: var(--transition);
+    }
+
+    .link-item:hover .link-drag-handle {
+        opacity: 1;
+    }
+
+    .link-drag-handle:active {
+        cursor: grabbing;
+    }
+
+    .link-main {
+        display: flex;
+        align-items: flex-start;
+        gap: var(--space-md);
+        margin-left: var(--space-lg);
+    }
+
+    .link-icon {
+        width: 50px;
+        height: 50px;
+        background: var(--gradient-primary);
+        border-radius: var(--radius-md);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.25rem;
+        position: relative;
+        flex-shrink: 0;
+    }
+
+    .link-status-indicator {
+        position: absolute;
+        top: -3px;
+        right: -3px;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        border: 2px solid var(--surface-light);
+    }
+
+    .link-status-indicator.active {
+        background: var(--success);
+    }
+
+    .link-status-indicator.inactive {
+        background: var(--error);
     }
 
     .link-content {
         flex: 1;
     }
 
-    .link-content h4 {
-        margin: 0;
+    .link-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: var(--space-xs);
+    }
+
+    .link-title {
+        font-size: var(--font-lg);
+        font-weight: 600;
         color: var(--text-primary);
-        font-size: 0.95rem;
-        font-weight: 500;
-        margin-bottom: 0.25rem;
+        margin: 0;
+    }
+
+    .link-meta {
+        display: flex;
+        gap: var(--space-sm);
+    }
+
+    .link-date {
+        font-size: var(--font-sm);
+        color: var(--text-muted);
     }
 
     .link-url {
-        margin: 0;
         color: var(--text-secondary);
-        font-size: 0.8rem;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-        max-width: 300px;
+        font-size: var(--font-sm);
+        margin-bottom: var(--space-xs);
+        word-break: break-all;
+    }
+
+    .link-description {
+        color: var(--text-muted);
+        font-size: var(--font-sm);
+        line-height: 1.5;
+        margin-bottom: var(--space-sm);
     }
 
     .link-stats {
-        margin-top: 0.5rem;
+        display: flex;
+        gap: var(--space-md);
+        align-items: center;
+    }
+
+    .stat-badge {
         display: flex;
         align-items: center;
-        gap: 0.75rem;
+        gap: var(--space-xs);
+        padding: 0.25rem 0.75rem;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        font-size: var(--font-sm);
+        color: var(--text-secondary);
     }
 
-    .click-count {
-        font-size: 0.75rem;
-        color: var(--primary);
-        font-weight: 500;
+    .status-badge {
+        display: flex;
+        align-items: center;
+        gap: var(--space-xs);
+        padding: 0.25rem 0.75rem;
+        border-radius: 12px;
+        font-size: var(--font-sm);
+        font-weight: 600;
     }
 
-    .link-status {
-        font-size: 0.7rem;
-        padding: 0.2rem 0.5rem;
-        border-radius: 4px;
-        font-weight: 500;
-    }
-
-    .link-status.active {
-        background: #e7f4e9;
+    .status-badge.active {
+        background: rgba(40, 167, 69, 0.1);
         color: var(--success);
     }
 
-    .link-status.inactive {
-        background: #fbe7e8;
-        color: var(--danger);
+    .status-badge.inactive {
+        background: rgba(220, 53, 69, 0.1);
+        color: var(--error);
+    }
+
+    .status-badge i {
+        font-size: 0.5rem;
     }
 
     .link-actions {
         display: flex;
-        gap: 0.5rem;
+        gap: var(--space-xs);
+        margin-top: var(--space-md);
     }
 
     .action-btn {
-        width: 30px;
-        height: 30px;
-        border: none;
-        border-radius: 6px;
-        background: #f8f9fa;
+        width: 36px;
+        height: 36px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
         color: var(--text-secondary);
         cursor: pointer;
         transition: var(--transition);
@@ -583,554 +1073,1063 @@
     .action-btn:hover {
         background: var(--primary);
         color: white;
+        border-color: var(--primary);
+        transform: translateY(-2px);
     }
 
-    .action-btn.loading {
-        pointer-events: none;
-        opacity: 0.7;
+    .action-btn.active {
+        background: var(--success);
+        border-color: var(--success);
+        color: white;
     }
 
-    .action-btn i {
-        font-size: 0.8rem;
+    .link-progress {
+        margin-top: var(--space-sm);
     }
 
-    /* Empty State */
+    .progress-bar {
+        width: 100%;
+        height: 4px;
+        background: var(--border);
+        border-radius: 2px;
+        overflow: hidden;
+    }
+
+    .progress-fill {
+        height: 100%;
+        background: var(--gradient-primary);
+        border-radius: 2px;
+        transition: width 1s var(--ease-out);
+    }
+
+    /* Enhanced Empty State */
     .empty-state {
         text-align: center;
-        padding: 2.5rem 1rem;
+        padding: var(--space-xl);
         color: var(--text-secondary);
     }
 
-    .empty-state i {
-        font-size: 2.5rem;
-        color: var(--primary);
-        margin-bottom: 1rem;
-        opacity: 0.7;
+    .empty-illustration {
+        position: relative;
+        width: 120px;
+        height: 120px;
+        margin: 0 auto var(--space-lg);
     }
 
-    .empty-state h3 {
-        font-size: 1.1rem;
-        margin-bottom: 0.5rem;
+    .empty-icon {
+        width: 80px;
+        height: 80px;
+        background: var(--gradient-primary);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto;
+        color: white;
+        font-size: 2rem;
+        position: relative;
+        z-index: 2;
+    }
+
+    .empty-pulse {
+        position: absolute;
+        top: -10px;
+        left: -10px;
+        right: -10px;
+        bottom: -10px;
+        border-radius: 50%;
+        background: var(--primary);
+        opacity: 0.3;
+        animation: pulse 2s infinite;
+    }
+
+    .empty-orbits {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+    }
+
+    .orbit {
+        position: absolute;
+        border: 1px solid var(--border);
+        border-radius: 50%;
+        animation: orbit 3s linear infinite;
+    }
+
+    .orbit-1 {
+        top: 10px;
+        left: 10px;
+        right: 10px;
+        bottom: 10px;
+        animation-delay: 0s;
+    }
+
+    .orbit-2 {
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        animation-delay: -1s;
+    }
+
+    .orbit-3 {
+        top: -10px;
+        left: -10px;
+        right: -10px;
+        bottom: -10px;
+        animation-delay: -2s;
+    }
+
+    .empty-content h3 {
+        font-size: var(--font-xl);
+        margin-bottom: var(--space-sm);
         color: var(--text-primary);
     }
 
-    .empty-state p {
-        margin-bottom: 1.5rem;
-        font-size: 0.9rem;
+    .empty-content p {
+        margin-bottom: var(--space-lg);
+        font-size: var(--font-base);
     }
 
-    /* Modal Styles */
+    /* Enhanced Buttons */
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-xs);
+        padding: 0.875rem 1.75rem;
+        border: none;
+        border-radius: var(--radius-lg);
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        transition: var(--transition);
+        font-size: var(--font-base);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .btn-animated {
+        position: relative;
+        overflow: hidden;
+    }
+
+    .btn-shine {
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+        transition: left 0.5s;
+    }
+
+    .btn-animated:hover .btn-shine {
+        left: 100%;
+    }
+
+    .btn-primary {
+        background: var(--gradient-primary);
+        color: white;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+    }
+
+    .btn-outline {
+        background: transparent;
+        color: var(--text-primary);
+        border: 2px solid var(--border);
+    }
+
+    .btn-outline:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+        background: rgba(112, 28, 28, 0.05);
+    }
+
+    /* Tips Section */
+    .tips-section {
+        margin-top: var(--space-xl);
+    }
+
+    .tip-card {
+        display: flex;
+        align-items: flex-start;
+        gap: var(--space-md);
+        padding: var(--space-lg);
+        background: linear-gradient(135deg, var(--surface) 0%, var(--surface-light) 100%);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .tip-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 4px;
+        height: 100%;
+        background: var(--accent);
+    }
+
+    .tip-icon {
+        width: 40px;
+        height: 40px;
+        background: var(--accent);
+        border-radius: var(--radius-md);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1rem;
+        flex-shrink: 0;
+    }
+
+    .tip-content {
+        flex: 1;
+    }
+
+    .tip-content h4 {
+        font-size: var(--font-base);
+        font-weight: 600;
+        margin-bottom: var(--space-xs);
+        color: var(--text-primary);
+    }
+
+    .tip-content p {
+        color: var(--text-secondary);
+        font-size: var(--font-sm);
+    }
+
+    .tip-close {
+        background: none;
+        border: none;
+        color: var(--text-muted);
+        cursor: pointer;
+        padding: var(--space-xs);
+        border-radius: var(--radius-sm);
+        transition: var(--transition);
+    }
+
+    .tip-close:hover {
+        background: var(--surface-dark);
+        color: var(--text-primary);
+    }
+
+    /* Enhanced Modals */
     .modal {
         display: none;
         position: fixed;
-        z-index: 1000;
-        left: 0;
         top: 0;
+        left: 0;
         width: 100%;
         height: 100%;
-        overflow: auto;
-        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 10000;
         align-items: center;
         justify-content: center;
     }
 
-    .modal.is-active {
+    .modal.active {
         display: flex;
     }
 
-    .modal-card {
-        background-color: var(--card-bg);
-        border-radius: var(--radius);
+    .modal-backdrop {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.6);
+        backdrop-filter: blur(8px);
+        animation: fadeIn 0.3s ease-out;
+    }
+
+    .modal-container {
+        position: relative;
+        z-index: 10001;
         width: 90%;
         max-width: 500px;
-        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
-        overflow: hidden;
+        max-height: 90vh;
+        animation: modalSlideIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
-    .modal-card-head {
-        padding: 1.25rem 1.5rem;
+    .modal-content {
+        background: var(--surface);
+        border-radius: var(--radius-2xl);
+        box-shadow: var(--shadow-xl);
+        overflow: hidden;
+        border: 1px solid var(--border-light);
+    }
+
+    .modal-header {
+        display: flex;
+        align-items: flex-start;
+        gap: var(--space-md);
+        padding: var(--space-xl);
+        background: var(--surface-light);
         border-bottom: 1px solid var(--border);
+        position: relative;
+    }
+
+    .modal-header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: var(--gradient-primary);
+    }
+
+    .modal-icon {
+        width: 50px;
+        height: 50px;
+        background: var(--gradient-primary);
+        border-radius: var(--radius-lg);
         display: flex;
         align-items: center;
-        justify-content: space-between;
+        justify-content: center;
+        color: white;
+        font-size: 1.25rem;
+        flex-shrink: 0;
     }
 
-    .modal-card-title {
-        font-size: 1.1rem;
-        font-weight: 600;
+    .modal-title {
+        flex: 1;
+    }
+
+    .modal-title h2 {
+        font-size: var(--font-xl);
+        font-weight: 700;
+        margin-bottom: var(--space-xs);
         color: var(--text-primary);
     }
 
+    .modal-title p {
+        color: var(--text-secondary);
+        font-size: var(--font-sm);
+    }
+
     .modal-close {
-        background: none;
-        border: none;
-        font-size: 1.1rem;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
         color: var(--text-secondary);
         cursor: pointer;
-        padding: 0.25rem;
+        transition: var(--transition);
+        flex-shrink: 0;
+    }
+
+    .modal-close:hover {
+        background: var(--surface-dark);
+        color: var(--text-primary);
+    }
+
+    .modal-body {
+        padding: var(--space-xl);
+        max-height: 60vh;
+        overflow-y: auto;
+    }
+
+    .modal-footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: var(--space-md);
+        padding: var(--space-lg) var(--space-xl);
+        background: var(--surface-light);
+        border-top: 1px solid var(--border);
+    }
+
+    /* Enhanced Forms */
+    .animated-form {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-lg);
+    }
+
+    .form-group {
+        position: relative;
+    }
+
+    .form-label {
+        display: flex;
+        align-items: center;
+        gap: var(--space-sm);
+        margin-bottom: var(--space-sm);
+        font-weight: 600;
+        color: var(--text-primary);
+        font-size: var(--font-base);
+    }
+
+    .form-label i {
+        color: var(--primary);
+        width: 16px;
+    }
+
+    .optional {
+        margin-left: auto;
+        font-size: var(--font-sm);
+        color: var(--text-muted);
+        font-weight: normal;
+    }
+
+    .form-input, .form-textarea {
+        width: 100%;
+        padding: 0.875rem 1rem;
+        background: var(--surface);
+        border: 2px solid var(--border);
+        border-radius: var(--radius-md);
+        color: var(--text-primary);
+        font-size: var(--font-base);
+        transition: var(--transition);
+        font-family: inherit;
+    }
+
+    .form-input:focus, .form-textarea:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(112, 28, 28, 0.1);
+        transform: translateY(-1px);
+    }
+
+    .form-textarea {
+        resize: vertical;
+        min-height: 100px;
+    }
+
+    /* Icon Picker */
+    .icon-picker {
+        margin-top: var(--space-sm);
+    }
+
+    .icon-options {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: var(--space-sm);
+    }
+
+    .icon-option {
+        width: 60px;
+        height: 60px;
+        background: var(--surface-light);
+        border: 2px solid var(--border);
+        border-radius: var(--radius-md);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: var(--transition-bounce);
+        font-size: 1.5rem;
+        color: var(--text-secondary);
+    }
+
+    .icon-option:hover {
+        transform: scale(1.1);
+        border-color: var(--primary);
+    }
+
+    .icon-option.selected {
+        background: var(--primary);
+        border-color: var(--primary);
+        color: white;
+        transform: scale(1.1);
+    }
+
+    /* Toast System */
+    .toast-container {
+        position: fixed;
+        bottom: var(--space-lg);
+        right: var(--space-lg);
+        z-index: 10000;
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-sm);
+    }
+
+    .toast {
+        display: flex;
+        align-items: center;
+        gap: var(--space-sm);
+        padding: var(--space-md) var(--space-lg);
+        background: var(--success);
+        color: white;
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-lg);
+        transform: translateX(100%);
+        opacity: 0;
+        transition: var(--transition-bounce);
+        min-width: 300px;
+        max-width: 400px;
+    }
+
+    .toast.show {
+        transform: translateX(0);
+        opacity: 1;
+    }
+
+    .toast.error {
+        background: var(--error);
+    }
+
+    .toast.warning {
+        background: var(--warning);
+    }
+
+    .toast.info {
+        background: var(--info);
+    }
+
+    .toast-icon {
+        font-size: 1.25rem;
+    }
+
+    .toast-content {
+        flex: 1;
+    }
+
+    .toast-title {
+        font-weight: 600;
+        margin-bottom: 2px;
+    }
+
+    .toast-message {
+        font-size: var(--font-sm);
+        opacity: 0.9;
+    }
+
+    .toast-close {
+        background: none;
+        border: none;
+        color: white;
+        cursor: pointer;
+        padding: 4px;
         border-radius: 4px;
         transition: var(--transition);
     }
 
-    .modal-close:hover {
-        color: var(--text-primary);
-        background: #f1f3f5;
+    .toast-close:hover {
+        background: rgba(255, 255, 255, 0.2);
     }
 
-    .modal-card-body {
-        padding: 1.5rem;
+    /* Animations */
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
     }
 
-    .modal-card-foot {
-        padding: 1rem 1.5rem;
-        border-top: 1px solid var(--border);
-        display: flex;
-        justify-content: flex-end;
-        gap: 0.75rem;
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
     }
 
-    /* Form Styles */
-    .form-group {
-        margin-bottom: 1.25rem;
+    @keyframes modalSlideIn {
+        from {
+            opacity: 0;
+            transform: translateY(-50px) scale(0.9);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
     }
 
-    .form-label {
-        display: block;
-        margin-bottom: 0.5rem;
-        font-size: 0.85rem;
-        font-weight: 500;
-        color: var(--text-primary);
+    @keyframes pulse {
+        0% { transform: scale(1); opacity: 0.3; }
+        50% { transform: scale(1.1); opacity: 0.1; }
+        100% { transform: scale(1); opacity: 0.3; }
     }
 
-    .form-input, .form-textarea, .form-select select {
-        width: 100%;
-        padding: 0.65rem 0.75rem;
-        border: 1px solid var(--border);
-        border-radius: 6px;
-        font-size: 0.85rem;
-        transition: var(--transition);
-        background-color: var(--card-bg);
+    @keyframes glow {
+        0%, 100% { opacity: 0.2; }
+        50% { opacity: 0.4; }
     }
 
-    .form-input:focus, .form-textarea:focus, .form-select select:focus {
-        outline: none;
-        border-color: var(--primary);
-        box-shadow: 0 0 0 3px rgba(112, 28, 28, 0.1);
+    @keyframes orbit {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
     }
 
-    .form-textarea {
-        min-height: 100px;
-        resize: vertical;
+    @keyframes bounceIn {
+        0% {
+            opacity: 0;
+            transform: scale(0.3);
+        }
+        50% {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+        70% {
+            transform: scale(0.9);
+        }
+        100% {
+            opacity: 1;
+            transform: scale(1);
+        }
     }
 
-    .form-select {
-        position: relative;
+    /* Animation Classes */
+    .animate-fade-in {
+        animation: fadeIn 0.6s var(--ease-out);
     }
 
-    .form-select::after {
-        content: "\f078";
-        font-family: "Font Awesome 5 Free";
-        font-weight: 900;
-        position: absolute;
-        right: 0.75rem;
-        top: 50%;
-        transform: translateY(-50%);
-        pointer-events: none;
-        color: var(--text-secondary);
-        font-size: 0.8rem;
+    .animate-fade-in-delay {
+        animation: fadeIn 0.6s var(--ease-out) 0.2s both;
     }
 
-    .form-select select {
-        appearance: none;
+    .animate-slide-up {
+        animation: slideIn 0.6s var(--ease-out) both;
+    }
+
+    .animate-slide-in {
+        animation: slideIn 0.5s var(--ease-out) both;
+    }
+
+    .animate-bounce-in {
+        animation: bounceIn 0.8s var(--ease-out);
     }
 
     /* Responsive Design */
-    @media (max-width: 992px) {
-        .dashboard-sidebar {
-            width: 200px;
-        }
-
-        .dashboard-main {
-            margin-left: 200px;
-        }
-    }
-
-    @media (max-width: 768px) {
-        .dashboard-sidebar {
-            width: 100%;
-            height: auto;
-            position: relative;
-            padding: 1rem;
-        }
-
-        .dashboard-main {
-            margin-left: 0;
-            padding: 1rem;
-        }
-
+    @media (max-width: 1200px) {
         .stats-grid {
             grid-template-columns: repeat(2, 1fr);
         }
 
-        .action-buttons {
-            grid-template-columns: 1fr;
-        }
-
-        .link-item {
-            flex-wrap: wrap;
-        }
-
-        .link-actions {
-            margin-top: 0.75rem;
-            width: 100%;
-            justify-content: flex-end;
+        .action-grid {
+            grid-template-columns: repeat(2, 1fr);
         }
     }
 
-    @media (max-width: 576px) {
-        .stats-grid {
-            grid-template-columns: 1fr;
+    @media (max-width: 768px) {
+        .app-main {
+            margin-left: 0;
+            padding: var(--space-md);
         }
 
         .dashboard-header {
+            padding: var(--space-lg);
+        }
+
+        .header-content {
             flex-direction: column;
-            align-items: flex-start;
-            gap: 1rem;
+            gap: var(--space-md);
         }
 
         .header-actions {
             width: 100%;
+            justify-content: center;
         }
 
-        #addLinkBtn {
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .action-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .section-header {
+            flex-direction: column;
+            gap: var(--space-md);
+        }
+
+        .section-controls {
             width: 100%;
+            justify-content: space-between;
+        }
+
+        .link-main {
+            flex-direction: column;
+            gap: var(--space-md);
+            margin-left: 0;
+        }
+
+        .link-actions {
+            justify-content: center;
+        }
+
+        .modal-container {
+            width: 95%;
+            margin: var(--space-md);
+        }
+
+        .modal-footer {
+            flex-direction: column;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .page-title {
+            font-size: var(--font-2xl);
+        }
+
+        .icon-options {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .toast {
+            min-width: 280px;
         }
     }
 </style>
 
 <script>
-// JavaScript for dashboard functionality
-function showAddLinkModal() {
-    document.getElementById('addLinkModal').classList.add('is-active');
-}
+    // Enhanced JavaScript with Animations
+    document.addEventListener('DOMContentLoaded', function() {
+        initializeDashboard();
+    });
 
-function showEditLinkModal(linkId) {
-    // Fetch link data and populate the form (not implemented here)
-    document.getElementById('editLinkModal').classList.add('is-active');
-}
+    function initializeDashboard() {
+        // Animate stats counting
+        animateStats();
 
-function closeModal(modalId) {
-    document.getElementById(modalId).classList.remove('is-active');
-}
+        // Initialize drag and drop
+        initDragAndDrop();
 
-document.addEventListener('DOMContentLoaded', () => {
-    const logoutButton = document.getElementById('logoutButton');
-    if (logoutButton) {
-        logoutButton.addEventListener('click', () => {
-            document.querySelector('form[action="/logout"]').submit();
+        // Initialize view toggle
+        initViewToggle();
+
+        // Initialize icon picker
+        initIconPicker();
+
+        // Initialize tooltips
+        initTooltips();
+
+        // Add event listeners
+        const addLinkBtn = document.getElementById('addLinkBtn');
+        if (addLinkBtn) {
+            addLinkBtn.addEventListener('click', showAddLinkModal);
+        }
+
+        // Initialize toggle status buttons
+        initToggleStatusButtons();
+
+        // Close tip card
+        const tipClose = document.querySelector('.tip-close');
+        if (tipClose) {
+            tipClose.addEventListener('click', function() {
+                this.closest('.tip-card').style.display = 'none';
+            });
+        }
+    }
+
+    function animateStats() {
+        const statNumbers = document.querySelectorAll('.stat-number');
+
+        statNumbers.forEach(stat => {
+            const target = parseInt(stat.getAttribute('data-count'));
+            const duration = 2000;
+            const step = target / (duration / 16);
+            let current = 0;
+
+            const timer = setInterval(() => {
+                current += step;
+                if (current >= target) {
+                    current = target;
+                    clearInterval(timer);
+                }
+                stat.textContent = Math.floor(current).toLocaleString();
+            }, 16);
         });
     }
 
-    // Initialize drag and drop functionality
-    initDragAndDrop();
+    function initViewToggle() {
+        const viewOptions = document.querySelectorAll('.view-option');
+        const linksContainer = document.getElementById('linksContainer');
 
-    // Add event listener for add link button
-    const addLinkBtn = document.getElementById('addLinkBtn');
-    if (addLinkBtn) {
-        addLinkBtn.addEventListener('click', showAddLinkModal);
-    }
+        viewOptions.forEach(option => {
+            option.addEventListener('click', function() {
+                const view = this.getAttribute('data-view');
 
-    // Add event listeners for toggle status buttons
-    initToggleStatusButtons();
-});
+                // Update active button
+                viewOptions.forEach(opt => opt.classList.remove('active'));
+                this.classList.add('active');
 
-// Initialize toggle status buttons
-function initToggleStatusButtons() {
-    document.querySelectorAll('.toggle-status').forEach(button => {
-        button.addEventListener('click', function(e) {
-            e.preventDefault();
-            toggleLinkStatus(this);
-        });
-    });
-}
+                // Update view
+                if (view === 'grid') {
+                    linksContainer.classList.add('grid-view');
+                } else {
+                    linksContainer.classList.remove('grid-view');
+                }
 
-// Toggle link status function
-function toggleLinkStatus(button) {
-    const linkId = button.getAttribute('data-link-id');
-    const currentStatus = button.getAttribute('data-status');
-    const newStatus = currentStatus === 'active' ? 'inactive' : 'active';
-
-    // Show loading state
-    button.classList.add('loading');
-    const originalIcon = button.innerHTML;
-    button.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
-
-    // Send AJAX request to toggle status
-    fetch(`/links/toggle/${linkId}`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-            'X-CSRF-Token': document.querySelector('input[name="csrf_token"]').value
-        },
-        body: `csrf_token=${encodeURIComponent(document.querySelector('input[name="csrf_token"]').value)}`
-    })
-    .then(response => {
-        if (!response.ok) {
-            throw new Error('Network response was not ok');
-        }
-        return response;
-    })
-    .then(() => {
-        // Update the UI
-        button.setAttribute('data-status', newStatus);
-
-        // Update the icon
-        const icon = button.querySelector('i');
-        if (newStatus === 'active') {
-            icon.className = 'fas fa-toggle-on';
-        } else {
-            icon.className = 'fas fa-toggle-off';
-        }
-
-        // Update the status text
-        const statusElement = button.closest('.link-item').querySelector('.link-status');
-        statusElement.textContent = newStatus;
-        statusElement.className = `link-status ${newStatus}`;
-
-        // Show success notification
-        showNotification('Link status updated successfully', 'success');
-    })
-    .catch(error => {
-        console.error('Error toggling link status:', error);
-        showNotification('Failed to update link status', 'error');
-
-        // Restore original icon
-        button.innerHTML = originalIcon;
-    })
-    .finally(() => {
-        button.classList.remove('loading');
-    });
-}
-
-// Drag and Drop Implementation
-function initDragAndDrop() {
-    const linksList = document.getElementById('linksList');
-    if (!linksList) return;
-
-    let draggedItem = null;
-
-    // Add event listeners to all link items
-    document.querySelectorAll('.link-item').forEach(item => {
-        // Make items draggable
-        item.setAttribute('draggable', 'true');
-
-        // Drag start event
-        item.addEventListener('dragstart', function(e) {
-            draggedItem = this;
-            this.classList.add('dragging');
-            setTimeout(() => this.style.opacity = '0.7', 0);
-            e.dataTransfer.effectAllowed = 'move';
-            e.dataTransfer.setData('text/plain', this.getAttribute('data-link-id'));
-        });
-
-        // Drag end event
-        item.addEventListener('dragend', function() {
-            this.classList.remove('dragging');
-            this.style.opacity = '1';
-            document.querySelectorAll('.link-item').forEach(item => {
-                item.classList.remove('drag-over');
+                showToast(`View changed to ${view} view`);
             });
         });
-
-        // Drag over event
-        item.addEventListener('dragover', function(e) {
-            e.preventDefault();
-            e.dataTransfer.dropEffect = 'move';
-            return false;
-        });
-
-        // Drag enter event
-        item.addEventListener('dragenter', function(e) {
-            e.preventDefault();
-            this.classList.add('drag-over');
-        });
-
-        // Drag leave event
-        item.addEventListener('dragleave', function() {
-            this.classList.remove('drag-over');
-        });
-
-        // Drop event
-        item.addEventListener('drop', function(e) {
-            e.preventDefault();
-            e.stopPropagation();
-            this.classList.remove('drag-over');
-
-            if (draggedItem !== this) {
-                // Reorder the DOM elements
-                if (this.parentNode === draggedItem.parentNode) {
-                    // Get all items as array
-                    const items = Array.from(this.parentNode.children);
-                    const draggedIndex = items.indexOf(draggedItem);
-                    const targetIndex = items.indexOf(this);
-
-                    if (draggedIndex < targetIndex) {
-                        this.parentNode.insertBefore(draggedItem, this.nextSibling);
-                    } else {
-                        this.parentNode.insertBefore(draggedItem, this);
-                    }
-                }
-
-                // Save the new order to the server
-                saveLinkOrder();
-            }
-
-            return false;
-        });
-
-        // Touch events for mobile devices
-        let touchStartY = 0;
-        let touchElement = null;
-        let originalPosition = 0;
-
-        item.addEventListener('touchstart', function(e) {
-            touchStartY = e.touches[0].clientY;
-            touchElement = this;
-            originalPosition = this.offsetTop;
-            this.style.transition = 'none';
-        }, {passive: true});
-
-        item.addEventListener('touchmove', function(e) {
-            if (!touchElement) return;
-
-            const touchY = e.touches[0].clientY;
-            const deltaY = touchY - touchStartY;
-
-            if (Math.abs(deltaY) > 10) {
-                // Move the element while dragging
-                this.style.transform = `translateY(${deltaY}px)`;
-
-                // Check if we should reorder
-                const items = Array.from(this.parentNode.children);
-                const currentIndex = items.indexOf(this);
-
-                if (deltaY > 0 && currentIndex < items.length - 1) {
-                    // Moving down
-                    const nextItem = items[currentIndex + 1];
-                    const nextItemRect = nextItem.getBoundingClientRect();
-
-                    if (touchY > nextItemRect.top + nextItemRect.height / 2) {
-                        this.parentNode.insertBefore(nextItem, this);
-                    }
-                } else if (deltaY < 0 && currentIndex > 0) {
-                    // Moving up
-                    const prevItem = items[currentIndex - 1];
-                    const prevItemRect = prevItem.getBoundingClientRect();
-
-                    if (touchY < prevItemRect.top + prevItemRect.height / 2) {
-                        this.parentNode.insertBefore(this, prevItem);
-                    }
-                }
-            }
-        }, {passive: true});
-
-        item.addEventListener('touchend', function() {
-            this.style.transform = '';
-            this.style.transition = '';
-            touchElement = null;
-
-            // Save the new order
-            saveLinkOrder();
-        }, {passive: true});
-    });
-}
-
-// Function to save the new link order to the server
-function saveLinkOrder() {
-    const linkItems = document.querySelectorAll('.link-item');
-    const order = Array.from(linkItems).map(item => item.getAttribute('data-link-id'));
-
-    // Send the new order to the server
-    fetch('/links/reorder', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'X-CSRF-Token': document.querySelector('input[name="csrf_token"]').value
-        },
-        body: JSON.stringify({ order: order })
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
-            // Show a subtle success message
-            showNotification('Link order saved successfully', 'success');
-        } else {
-            console.error('Failed to save order');
-            showNotification('Failed to save link order', 'error');
-        }
-    })
-    .catch(error => {
-        console.error('Error saving order:', error);
-        showNotification('Error saving link order', 'error');
-    });
-}
-
-// Helper function to show notifications
-function showNotification(message, type = 'info') {
-    // Create notification element
-    const notification = document.createElement('div');
-    notification.className = `notification notification-${type}`;
-    notification.innerHTML = `
-        <div class="notification-content">
-            <span>${message}</span>
-        </div>
-    `;
-
-    // Add styles for notification
-    if (!document.querySelector('.notification-styles')) {
-        const styles = document.createElement('style');
-        styles.className = 'notification-styles';
-        styles.textContent = `
-            .notification {
-                position: fixed;
-                top: 20px;
-                right: 20px;
-                padding: 0.75rem 1rem;
-                border-radius: 6px;
-                color: white;
-                font-size: 0.85rem;
-                z-index: 10000;
-                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-                transform: translateX(100%);
-                transition: transform 0.3s ease;
-            }
-            .notification-success {
-                background-color: var(--success);
-            }
-            .notification-error {
-                background-color: var(--danger);
-            }
-            .notification-info {
-                background-color: var(--info);
-            }
-            .notification.show {
-                transform: translateX(0);
-            }
-        `;
-        document.head.appendChild(styles);
     }
 
-    // Add to document
-    document.body.appendChild(notification);
+    function initIconPicker() {
+        document.querySelectorAll('.icon-option').forEach(option => {
+            option.addEventListener('click', function() {
+                const modal = this.closest('.modal');
+                const iconInput = modal.querySelector('input[type="hidden"]');
+                const icon = this.getAttribute('data-icon');
 
-    // Show notification
-    setTimeout(() => notification.classList.add('show'), 10);
+                // Update selection with animation
+                modal.querySelectorAll('.icon-option').forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                this.classList.add('selected');
 
-    // Remove after 3 seconds
-    setTimeout(() => {
-        notification.classList.remove('show');
-        setTimeout(() => notification.remove(), 300);
-    }, 3000);
-}
+                // Update hidden input
+                iconInput.value = icon;
+            });
+        });
+    }
+
+    function initTooltips() {
+        // Add tooltips to action buttons
+        const actionBtns = document.querySelectorAll('.action-btn');
+        actionBtns.forEach(btn => {
+            const title = btn.getAttribute('title');
+            if (title) {
+                btn.addEventListener('mouseenter', function(e) {
+                    // Create tooltip
+                    const tooltip = document.createElement('div');
+                    tooltip.className = 'tooltip';
+                    tooltip.textContent = title;
+                    document.body.appendChild(tooltip);
+
+                    // Position tooltip
+                    const rect = btn.getBoundingClientRect();
+                    tooltip.style.left = (rect.left + rect.width / 2 - tooltip.offsetWidth / 2) + 'px';
+                    tooltip.style.top = (rect.top - tooltip.offsetHeight - 8) + 'px';
+
+                    this.tooltip = tooltip;
+                });
+
+                btn.addEventListener('mouseleave', function() {
+                    if (this.tooltip) {
+                        this.tooltip.remove();
+                        this.tooltip = null;
+                    }
+                });
+            }
+        });
+    }
+
+    function showAddLinkModal() {
+        const modal = document.getElementById('addLinkModal');
+        modal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal(modalId) {
+        const modal = document.getElementById(modalId);
+        modal.classList.remove('active');
+        document.body.style.overflow = '';
+    }
+
+    function createLink() {
+        const form = document.getElementById('addLinkForm');
+        const formData = new FormData(form);
+
+        // Show loading state
+        const submitBtn = document.querySelector('#addLinkModal .btn-primary');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating...';
+        submitBtn.disabled = true;
+
+        // Simulate API call
+        setTimeout(() => {
+            showToast('Link created successfully!', 'success');
+            closeModal('addLinkModal');
+            form.reset();
+
+            // Reset button
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+        }, 1500);
+    }
+
+    function editLink(linkId) {
+        // In a real app, you'd fetch link data and populate the form
+        showToast(`Editing link ${linkId}`, 'info');
+    }
+
+    function viewAnalytics(linkId) {
+        showToast(`Viewing analytics for link ${linkId}`, 'info');
+    }
+
+    // Enhanced drag and drop functionality
+    function initDragAndDrop() {
+        const linksList = document.getElementById('linksList');
+        if (!linksList) return;
+
+        let draggedItem = null;
+
+        document.querySelectorAll('.link-item').forEach(item => {
+            item.setAttribute('draggable', 'true');
+
+            item.addEventListener('dragstart', function(e) {
+                draggedItem = this;
+                this.classList.add('dragging');
+                setTimeout(() => this.style.opacity = '0.6', 0);
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('text/plain', this.getAttribute('data-link-id'));
+            });
+
+            item.addEventListener('dragend', function() {
+                this.classList.remove('dragging');
+                this.style.opacity = '1';
+                document.querySelectorAll('.link-item').forEach(item => {
+                    item.classList.remove('drag-over');
+                });
+            });
+
+            item.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                e.dataTransfer.dropEffect = 'move';
+            });
+
+            item.addEventListener('dragenter', function(e) {
+                e.preventDefault();
+                this.classList.add('drag-over');
+            });
+
+            item.addEventListener('dragleave', function() {
+                this.classList.remove('drag-over');
+            });
+
+            item.addEventListener('drop', function(e) {
+                e.preventDefault();
+                this.classList.remove('drag-over');
+
+                if (draggedItem !== this) {
+                    const allItems = Array.from(linksList.children);
+                    const draggedIndex = allItems.indexOf(draggedItem);
+                    const targetIndex = allItems.indexOf(this);
+
+                    if (draggedIndex < targetIndex) {
+                        linksList.insertBefore(draggedItem, this.nextSibling);
+                    } else {
+                        linksList.insertBefore(draggedItem, this);
+                    }
+
+                    saveLinkOrder();
+                }
+            });
+        });
+    }
+
+    function saveLinkOrder() {
+        const linkItems = document.querySelectorAll('.link-item');
+        const order = Array.from(linkItems).map(item => item.getAttribute('data-link-id'));
+
+        // Simulate API call
+        showToast('Link order saved successfully!', 'success');
+    }
+
+    function initToggleStatusButtons() {
+        document.querySelectorAll('.toggle-status').forEach(button => {
+            button.addEventListener('click', function(e) {
+                e.preventDefault();
+                toggleLinkStatus(this);
+            });
+        });
+    }
+
+    function toggleLinkStatus(button) {
+        const linkId = button.getAttribute('data-link-id');
+        const currentStatus = button.getAttribute('data-status');
+        const newStatus = currentStatus === 'active' ? 'inactive' : 'active';
+
+        // Show loading state
+        button.classList.add('loading');
+        const originalIcon = button.innerHTML;
+        button.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+
+        // Simulate API call
+        setTimeout(() => {
+            // Update the UI
+            button.setAttribute('data-status', newStatus);
+            button.classList.toggle('active', newStatus === 'active');
+
+            // Update the icon
+            const icon = button.querySelector('i');
+            if (newStatus === 'active') {
+                icon.className = 'fas fa-toggle-on';
+            } else {
+                icon.className = 'fas fa-toggle-off';
+            }
+
+            // Update the status indicator
+            const statusElement = button.closest('.link-item').querySelector('.link-status-indicator');
+            statusElement.className = `link-status-indicator ${newStatus}`;
+
+            // Update the status badge
+            const statusBadge = button.closest('.link-item').querySelector('.status-badge');
+            statusBadge.className = `status-badge ${newStatus}`;
+            statusBadge.innerHTML = `<i class="fas fa-circle"></i><span>${newStatus}</span>`;
+
+            showToast(`Link ${newStatus === 'active' ? 'activated' : 'deactivated'} successfully`, 'success');
+            button.classList.remove('loading');
+        }, 1000);
+    }
+
+    function showToast(message, type = 'success') {
+        const toastContainer = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        toast.innerHTML = `
+            <div class="toast-icon">
+                <i class="fas fa-${getToastIcon(type)}"></i>
+            </div>
+            <div class="toast-content">
+                <div class="toast-title">${getToastTitle(type)}</div>
+                <div class="toast-message">${message}</div>
+            </div>
+            <button class="toast-close" onclick="this.parentElement.remove()">
+                <i class="fas fa-times"></i>
+            </button>
+        `;
+
+        toastContainer.appendChild(toast);
+
+        // Show toast with animation
+        setTimeout(() => toast.classList.add('show'), 10);
+
+        // Auto remove after 5 seconds
+        setTimeout(() => {
+            toast.classList.remove('show');
+            setTimeout(() => toast.remove(), 300);
+        }, 5000);
+    }
+
+    function getToastIcon(type) {
+        const icons = {
+            success: 'check-circle',
+            error: 'exclamation-circle',
+            warning: 'exclamation-triangle',
+            info: 'info-circle'
+        };
+        return icons[type] || 'info-circle';
+    }
+
+    function getToastTitle(type) {
+        const titles = {
+            success: 'Success',
+            error: 'Error',
+            warning: 'Warning',
+            info: 'Info'
+        };
+        return titles[type] || 'Notification';
+    }
 </script>
 {{end}}

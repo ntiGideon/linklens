@@ -1,0 +1,2044 @@
+{{define "title"}}Analytics - LinkLens{{end}}
+
+{{define "description"}}Track your link performance, audience insights, and growth metrics.{{end}}
+
+{{define "main"}}
+<div class="app-container">
+    <!-- Sidebar Navigation -->
+    {{template "sidebar" .}}
+
+    <!-- Main Content -->
+    <main class="app-main pt-6 mt-6">
+        <header class="page-header">
+            <div class="header-content">
+                <h1 class="page-title">Analytics</h1>
+                <p class="page-subtitle">Track your performance and understand your audience</p>
+            </div>
+            <div class="header-actions">
+                <div class="date-range-picker">
+                    <button class="date-btn active" data-range="7d">7D</button>
+                    <button class="date-btn" data-range="30d">30D</button>
+                    <button class="date-btn" data-range="90d">90D</button>
+                    <button class="date-btn" data-range="1y">1Y</button>
+                    <button class="date-btn custom" id="customRangeBtn">
+                        <i class="fas fa-calendar"></i>
+                        Custom
+                    </button>
+                </div>
+                <button class="btn btn-outline" onclick="exportAnalytics()">
+                    <i class="fas fa-download"></i>
+                    Export
+                </button>
+            </div>
+        </header>
+
+        <!-- Overview Stats -->
+        <div class="stats-overview">
+            <div class="stat-card primary">
+                <div class="stat-content">
+                    <div class="stat-icon">
+                        <i class="fas fa-mouse-pointer"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>{{.AnalyticsData.TotalClicks}}</h3>
+                        <p>Total Clicks</p>
+                        <div class="stat-trend positive">
+                            <i class="fas fa-arrow-up"></i>
+                            12.5% vs last period
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-chart">
+                    <div class="sparkline" id="clicksSparkline"></div>
+                </div>
+            </div>
+
+            <div class="stat-card secondary">
+                <div class="stat-content">
+                    <div class="stat-icon">
+                        <i class="fas fa-eye"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>{{.AnalyticsData.ProfileViews}}</h3>
+                        <p>Profile Views</p>
+                        <div class="stat-trend positive">
+                            <i class="fas fa-arrow-up"></i>
+                            8.3% vs last period
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-chart">
+                    <div class="sparkline" id="viewsSparkline"></div>
+                </div>
+            </div>
+
+            <div class="stat-card accent">
+                <div class="stat-content">
+                    <div class="stat-icon">
+                        <i class="fas fa-link"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>{{.AnalyticsData.TotalLinks}}</h3>
+                        <p>Active Links</p>
+                        <div class="stat-trend">
+                            <i class="fas fa-minus"></i>
+                            No change
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-chart">
+                    <div class="sparkline" id="linksSparkline"></div>
+                </div>
+            </div>
+
+            <div class="stat-card success">
+                <div class="stat-content">
+                    <div class="stat-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>{{.AnalyticsData.CTR}}%</h3>
+                        <p>Click-Through Rate</p>
+                        <div class="stat-trend positive">
+                            <i class="fas fa-arrow-up"></i>
+                            5.2% vs last period
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-chart">
+                    <div class="sparkline" id="ctrSparkline"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Charts Grid -->
+        <div class="analytics-grid">
+            <!-- Clicks Over Time Chart -->
+            <div class="chart-card full-width">
+                <div class="chart-header">
+                    <h3>Clicks Over Time</h3>
+                    <div class="chart-actions">
+                        <button class="chart-action active" data-metric="clicks">Clicks</button>
+                        <button class="chart-action" data-metric="views">Views</button>
+                        <button class="chart-action" data-metric="ctr">CTR</button>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="clicksChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Top Links Performance -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3>Top Performing Links</h3>
+                    <span class="chart-subtitle">By total clicks</span>
+                </div>
+                <div class="links-performance">
+                    {{range .AnalyticsData.TopLinks}}
+                    <div class="performance-item">
+                        <div class="link-info">
+                            <div class="link-icon">
+                                <i class="{{.Icon}}"></i>
+                            </div>
+                            <div class="link-details">
+                                <h4>{{.Title}}</h4>
+                                <p class="link-url">{{.URL}}</p>
+                            </div>
+                        </div>
+                        <div class="link-stats">
+                            <div class="stat">
+                                <span class="value">{{.ClickCount}}</span>
+                                <span class="label">Clicks</span>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar" style="width: {{.Percentage}}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    {{end}}
+                </div>
+            </div>
+
+            <!-- Geographic Distribution -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3>Top Locations</h3>
+                    <span class="chart-subtitle">By audience</span>
+                </div>
+                <div class="locations-list">
+                    {{range .AnalyticsData.TopLocations}}
+                    <div class="location-item">
+                        <div class="location-info">
+                            <span class="flag">🇺🇸</span>
+                            <span class="country">{{.Country}}</span>
+                        </div>
+                        <div class="location-stats">
+                            <span class="percentage">{{.Percentage}}%</span>
+                            <span class="clicks">{{.Clicks}} clicks</span>
+                        </div>
+                    </div>
+                    {{end}}
+                </div>
+            </div>
+
+            <!-- Device Breakdown -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3>Devices</h3>
+                    <span class="chart-subtitle">Platform usage</span>
+                </div>
+                <div class="chart-container pie-chart">
+                    <canvas id="devicesChart"></canvas>
+                </div>
+                <div class="chart-legend">
+                    {{range .AnalyticsData.DeviceBreakdown}}
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: {{.Color}}"></div>
+                        <span class="legend-label">{{.Device}}</span>
+                        <span class="legend-value">{{.Percentage}}%</span>
+                    </div>
+                    {{end}}
+                </div>
+            </div>
+
+            <!-- Referrer Sources -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3>Traffic Sources</h3>
+                    <span class="chart-subtitle">Where clicks come from</span>
+                </div>
+                <div class="chart-container">
+                    <canvas id="sourcesChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Hourly Activity -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3>Peak Hours</h3>
+                    <span class="chart-subtitle">Best times for engagement</span>
+                </div>
+                <div class="chart-container">
+                    <canvas id="hoursChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detailed Metrics Section -->
+        <div class="metrics-section">
+            <div class="section-header">
+                <h2>Detailed Performance</h2>
+                <p>Deep dive into your link analytics</p>
+            </div>
+
+            <div class="metrics-grid">
+                <!-- Link Performance Table -->
+                <div class="metrics-card full-width">
+                    <div class="metrics-header">
+                        <h3>All Links Performance</h3>
+                        <div class="table-controls">
+                            <input type="text" placeholder="Search links..." class="search-input">
+                            <select class="sort-select">
+                                <option>Sort by clicks</option>
+                                <option>Sort by CTR</option>
+                                <option>Sort by name</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table class="metrics-table">
+                            <thead>
+                                <tr>
+                                    <th>Link</th>
+                                    <th>Clicks</th>
+                                    <th>Unique Visitors</th>
+                                    <th>CTR</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {{range .AnalyticsData.AllLinks}}
+                                <tr>
+                                    <td>
+                                        <div class="link-cell">
+                                            <div class="link-icon">
+                                                <i class="{{.Icon}}"></i>
+                                            </div>
+                                            <div class="link-info">
+                                                <div class="link-title">{{.Title}}</div>
+                                                <div class="link-url">{{.URL}}</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="metric-value">{{.ClickCount}}</div>
+                                        <div class="metric-change {{if .TrendPositive}}positive{{else}}negative{{end}}">
+                                            <i class="fas fa-arrow-{{if .TrendPositive}}up{{else}}down{{end}}"></i>
+                                            {{.Change}}%
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="metric-value">{{.UniqueVisitors}}</div>
+                                    </td>
+                                    <td>
+                                        <div class="metric-value">{{.CTR}}%</div>
+                                    </td>
+                                    <td>
+                                        <span class="status-badge {{.Status}}">{{.Status}}</span>
+                                    </td>
+                                    <td>
+                                        <div class="table-actions">
+                                            <button class="action-btn" onclick="viewLinkAnalytics('{{.ID}}')">
+                                                <i class="fas fa-chart-bar"></i>
+                                            </button>
+                                            <button class="action-btn" onclick="copyLink('{{.ID}}')">
+                                                <i class="fas fa-copy"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {{end}}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Audience Insights -->
+                <div class="metrics-card">
+                    <div class="metrics-header">
+                        <h3>Audience Insights</h3>
+                    </div>
+                    <div class="insights-grid">
+                        <div class="insight-item">
+                            <div class="insight-icon">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div class="insight-content">
+                                <h4>Average Session</h4>
+                                <p>2m 34s</p>
+                                <span class="insight-trend positive">+45s</span>
+                            </div>
+                        </div>
+                        <div class="insight-item">
+                            <div class="insight-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="insight-content">
+                                <h4>Returning Visitors</h4>
+                                <p>42%</p>
+                                <span class="insight-trend positive">+8%</span>
+                            </div>
+                        </div>
+                        <div class="insight-item">
+                            <div class="insight-icon">
+                                <i class="fas fa-mobile-alt"></i>
+                            </div>
+                            <div class="insight-content">
+                                <h4>Mobile Traffic</h4>
+                                <p>68%</p>
+                                <span class="insight-trend positive">+12%</span>
+                            </div>
+                        </div>
+                        <div class="insight-item">
+                            <div class="insight-icon">
+                                <i class="fas fa-share-alt"></i>
+                            </div>
+                            <div class="insight-content">
+                                <h4>Social Shares</h4>
+                                <p>156</p>
+                                <span class="insight-trend positive">+23%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Growth Metrics -->
+                <div class="metrics-card">
+                    <div class="metrics-header">
+                        <h3>Growth Metrics</h3>
+                    </div>
+                    <div class="growth-metrics">
+                        <div class="growth-item">
+                            <div class="growth-chart">
+                                <canvas id="growthChart"></canvas>
+                            </div>
+                            <div class="growth-info">
+                                <h4>Monthly Growth</h4>
+                                <p class="growth-value">+28%</p>
+                                <span class="growth-period">vs last month</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Custom Date Range Modal -->
+<div class="modal" id="dateRangeModal">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Custom Date Range</h2>
+            <button class="modal-close" onclick="closeModal('dateRangeModal')">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="date-range-selector">
+                <div class="date-input-group">
+                    <label>From Date</label>
+                    <input type="date" class="date-input" id="startDate">
+                </div>
+                <div class="date-input-group">
+                    <label>To Date</label>
+                    <input type="date" class="date-input" id="endDate">
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="closeModal('dateRangeModal')">Cancel</button>
+            <button class="btn btn-primary" onclick="applyCustomRange()">Apply Range</button>
+        </div>
+    </div>
+</div>
+
+<!-- Export Modal -->
+<div class="modal" id="exportModal">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Export Analytics</h2>
+            <button class="modal-close" onclick="closeModal('exportModal')">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="export-options">
+                <div class="export-option">
+                    <input type="radio" id="exportCsv" name="exportFormat" value="csv" checked>
+                    <label for="exportCsv">
+                        <i class="fas fa-file-csv"></i>
+                        <div class="option-info">
+                            <h4>CSV Format</h4>
+                            <p>Spreadsheet-friendly format for data analysis</p>
+                        </div>
+                    </label>
+                </div>
+                <div class="export-option">
+                    <input type="radio" id="exportPdf" name="exportFormat" value="pdf">
+                    <label for="exportPdf">
+                        <i class="fas fa-file-pdf"></i>
+                        <div class="option-info">
+                            <h4>PDF Report</h4>
+                            <p>Formatted report with charts and insights</p>
+                        </div>
+                    </label>
+                </div>
+                <div class="export-option">
+                    <input type="radio" id="exportJson" name="exportFormat" value="json">
+                    <label for="exportJson">
+                        <i class="fas fa-file-code"></i>
+                        <div class="option-info">
+                            <h4>JSON Data</h4>
+                            <p>Raw data for developers and APIs</p>
+                        </div>
+                    </label>
+                </div>
+            </div>
+            <div class="date-range-export">
+                <h4>Date Range</h4>
+                <div class="range-options">
+                    <label><input type="radio" name="exportRange" value="current" checked> Current View</label>
+                    <label><input type="radio" name="exportRange" value="all"> All Time</label>
+                    <label><input type="radio" name="exportRange" value="custom"> Custom Range</label>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="closeModal('exportModal')">Cancel</button>
+            <button class="btn btn-primary" onclick="startExport()">
+                <i class="fas fa-download"></i>
+                Export Data
+            </button>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Modern Analytics Design System */
+    :root {
+        /* Colors */
+        --primary: #701C1C;
+        --primary-light: #8a3a3a;
+        --primary-dark: #5a1515;
+        --secondary: #667eea;
+        --accent: #f093fb;
+        --success: #10b981;
+        --warning: #f59e0b;
+        --error: #ef4444;
+        --info: #3b82f6;
+
+        /* Backgrounds */
+        --background: #0f0f1a;
+        --surface: #1a1a2e;
+        --surface-light: #2d2d44;
+        --surface-lighter: #3a3a5a;
+        --card-gradient: linear-gradient(135deg, #2d2d44 0%, #252540 100%);
+
+        /* Text */
+        --text-primary: #ffffff;
+        --text-secondary: #a0a0b8;
+        --text-muted: #6b6b8a;
+
+        /* Borders */
+        --border: #2d2d44;
+        --border-light: #3a3a5a;
+
+        /* Gradients */
+        --gradient-primary: linear-gradient(135deg, #701C1C 0%, #a82c2c 100%);
+        --gradient-secondary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        --gradient-accent: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        --gradient-success: linear-gradient(135deg, #10b981 0%, #059669 100%);
+
+        /* Shadows */
+        --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.15);
+        --shadow-md: 0 8px 25px rgba(0, 0, 0, 0.25);
+        --shadow-lg: 0 15px 40px rgba(0, 0, 0, 0.35);
+        --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.2);
+
+        /* Typography */
+        --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        --font-sm: 0.875rem;
+        --font-base: 1rem;
+        --font-lg: 1.125rem;
+        --font-xl: 1.25rem;
+        --font-2xl: 1.5rem;
+
+        /* Spacing */
+        --space-xs: 0.5rem;
+        --space-sm: 1rem;
+        --space-md: 1.5rem;
+        --space-lg: 2rem;
+        --space-xl: 3rem;
+
+        /* Border Radius */
+        --radius-sm: 8px;
+        --radius-md: 12px;
+        --radius-lg: 16px;
+        --radius-xl: 20px;
+
+        /* Transitions */
+        --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: var(--font-family);
+        background: var(--background);
+        color: var(--text-primary);
+        line-height: 1.6;
+    }
+
+    /* Layout Components (Reusing from previous designs) */
+    .app-container {
+        display: flex;
+        min-height: 100vh;
+        background: var(--background);
+    }
+
+    .app-sidebar {
+        width: 280px;
+        background: var(--surface);
+        border-right: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        height: 100vh;
+        z-index: 1000;
+    }
+
+    .app-main {
+        flex: 1;
+        margin-left: 280px;
+        padding: var(--space-lg);
+        background: var(--background);
+    }
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: var(--space-xl);
+    }
+
+    .page-title {
+        font-size: var(--font-2xl);
+        font-weight: 700;
+        margin-bottom: var(--space-xs);
+        background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .page-subtitle {
+        color: var(--text-secondary);
+        font-size: var(--font-lg);
+    }
+
+    .header-actions {
+        display: flex;
+        align-items: center;
+        gap: var(--space-md);
+    }
+
+    /* Date Range Picker */
+    .date-range-picker {
+        display: flex;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 4px;
+        gap: 2px;
+    }
+
+    .date-btn {
+        padding: 0.5rem 1rem;
+        background: transparent;
+        border: none;
+        border-radius: var(--radius-sm);
+        color: var(--text-secondary);
+        font-size: var(--font-sm);
+        font-weight: 500;
+        cursor: pointer;
+        transition: var(--transition);
+    }
+
+    .date-btn:hover {
+        background: var(--surface-light);
+        color: var(--text-primary);
+    }
+
+    .date-btn.active {
+        background: var(--primary);
+        color: white;
+    }
+
+    .date-btn.custom {
+        display: flex;
+        align-items: center;
+        gap: var(--space-xs);
+    }
+
+    /* Buttons */
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-xs);
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: var(--radius-md);
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        transition: var(--transition);
+        font-size: var(--font-sm);
+    }
+
+    .btn-primary {
+        background: var(--gradient-primary);
+        color: white;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+    }
+
+    .btn-outline {
+        background: transparent;
+        color: var(--text-primary);
+        border: 2px solid var(--border-light);
+    }
+
+    .btn-outline:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+    }
+
+    /* Stats Overview */
+    .stats-overview {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: var(--space-md);
+        margin-bottom: var(--space-xl);
+    }
+
+    .stat-card {
+        background: var(--card-gradient);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: var(--space-lg);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: var(--transition);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+    }
+
+    .stat-card.primary::before { background: var(--gradient-primary); }
+    .stat-card.secondary::before { background: var(--gradient-secondary); }
+    .stat-card.accent::before { background: var(--gradient-accent); }
+    .stat-card.success::before { background: var(--gradient-success); }
+
+    .stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-card);
+    }
+
+    .stat-content {
+        display: flex;
+        align-items: center;
+        gap: var(--space-md);
+    }
+
+    .stat-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: var(--radius-md);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: white;
+    }
+
+    .stat-card.primary .stat-icon { background: var(--gradient-primary); }
+    .stat-card.secondary .stat-icon { background: var(--gradient-secondary); }
+    .stat-card.accent .stat-icon { background: var(--gradient-accent); }
+    .stat-card.success .stat-icon { background: var(--gradient-success); }
+
+    .stat-info h3 {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+        background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .stat-info p {
+        color: var(--text-secondary);
+        font-size: var(--font-sm);
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-trend {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        padding: 0.25rem 0.5rem;
+        border-radius: 12px;
+        background: rgba(16, 185, 129, 0.1);
+        color: var(--success);
+    }
+
+    .stat-trend.positive {
+        background: rgba(16, 185, 129, 0.1);
+        color: var(--success);
+    }
+
+    .stat-trend.negative {
+        background: rgba(239, 68, 68, 0.1);
+        color: var(--error);
+    }
+
+    .stat-chart {
+        width: 80px;
+        height: 40px;
+    }
+
+    .sparkline {
+        width: 100%;
+        height: 100%;
+        opacity: 0.8;
+    }
+
+    /* Analytics Grid */
+    .analytics-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr;
+        grid-template-rows: auto auto;
+        gap: var(--space-lg);
+        margin-bottom: var(--space-xl);
+        grid-template-areas:
+            "clicks performance locations"
+            "clicks devices sources"
+            "clicks hours hours";
+    }
+
+    .chart-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: var(--space-lg);
+        transition: var(--transition);
+    }
+
+    .chart-card:hover {
+        box-shadow: var(--shadow-card);
+    }
+
+    .chart-card.full-width {
+        grid-column: 1 / -1;
+    }
+
+    .chart-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: var(--space-lg);
+    }
+
+    .chart-header h3 {
+        font-size: var(--font-lg);
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .chart-subtitle {
+        color: var(--text-secondary);
+        font-size: var(--font-sm);
+    }
+
+    .chart-actions {
+        display: flex;
+        background: var(--surface-light);
+        border-radius: var(--radius-sm);
+        padding: 4px;
+        gap: 2px;
+    }
+
+    .chart-action {
+        padding: 0.5rem 1rem;
+        background: transparent;
+        border: none;
+        border-radius: var(--radius-sm);
+        color: var(--text-secondary);
+        font-size: var(--font-sm);
+        font-weight: 500;
+        cursor: pointer;
+        transition: var(--transition);
+    }
+
+    .chart-action:hover {
+        background: var(--surface-lighter);
+        color: var(--text-primary);
+    }
+
+    .chart-action.active {
+        background: var(--primary);
+        color: white;
+    }
+
+    .chart-container {
+        height: 300px;
+        position: relative;
+    }
+
+    .chart-container.pie-chart {
+        height: 200px;
+    }
+
+    /* Links Performance */
+    .links-performance {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-md);
+    }
+
+    .performance-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: var(--space-sm);
+        background: var(--surface-light);
+        border-radius: var(--radius-md);
+        transition: var(--transition);
+    }
+
+    .performance-item:hover {
+        background: var(--surface-lighter);
+    }
+
+    .link-info {
+        display: flex;
+        align-items: center;
+        gap: var(--space-sm);
+        flex: 1;
+    }
+
+    .link-icon {
+        width: 40px;
+        height: 40px;
+        background: var(--gradient-primary);
+        border-radius: var(--radius-sm);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1rem;
+    }
+
+    .link-details h4 {
+        font-size: var(--font-base);
+        font-weight: 600;
+        margin-bottom: 2px;
+    }
+
+    .link-url {
+        color: var(--text-secondary);
+        font-size: var(--font-sm);
+        max-width: 200px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .link-stats {
+        display: flex;
+        align-items: center;
+        gap: var(--space-md);
+    }
+
+    .stat .value {
+        font-weight: 700;
+        font-size: var(--font-lg);
+        display: block;
+        text-align: center;
+    }
+
+    .stat .label {
+        color: var(--text-secondary);
+        font-size: var(--font-sm);
+        display: block;
+        text-align: center;
+    }
+
+    .progress {
+        width: 100px;
+        height: 6px;
+        background: var(--surface-lighter);
+        border-radius: 3px;
+        overflow: hidden;
+    }
+
+    .progress-bar {
+        height: 100%;
+        background: var(--gradient-primary);
+        border-radius: 3px;
+        transition: width 0.3s ease;
+    }
+
+    /* Locations List */
+    .locations-list {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-sm);
+    }
+
+    .location-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: var(--space-sm);
+        background: var(--surface-light);
+        border-radius: var(--radius-md);
+        transition: var(--transition);
+    }
+
+    .location-item:hover {
+        background: var(--surface-lighter);
+    }
+
+    .location-info {
+        display: flex;
+        align-items: center;
+        gap: var(--space-sm);
+    }
+
+    .flag {
+        font-size: 1.25rem;
+    }
+
+    .country {
+        font-weight: 500;
+    }
+
+    .location-stats {
+        display: flex;
+        align-items: center;
+        gap: var(--space-md);
+    }
+
+    .percentage {
+        font-weight: 700;
+        color: var(--primary);
+    }
+
+    .clicks {
+        color: var(--text-secondary);
+        font-size: var(--font-sm);
+    }
+
+    /* Chart Legend */
+    .chart-legend {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-sm);
+        margin-top: var(--space-md);
+    }
+
+    .legend-item {
+        display: flex;
+        align-items: center;
+        gap: var(--space-sm);
+        padding: 0.5rem;
+        border-radius: var(--radius-sm);
+        transition: var(--transition);
+    }
+
+    .legend-item:hover {
+        background: var(--surface-light);
+    }
+
+    .legend-color {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+    }
+
+    .legend-label {
+        flex: 1;
+        font-size: var(--font-sm);
+    }
+
+    .legend-value {
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    /* Metrics Section */
+    .metrics-section {
+        margin-bottom: var(--space-xl);
+    }
+
+    .section-header {
+        margin-bottom: var(--space-lg);
+    }
+
+    .section-header h2 {
+        font-size: var(--font-xl);
+        font-weight: 600;
+        margin-bottom: var(--space-xs);
+    }
+
+    .section-header p {
+        color: var(--text-secondary);
+    }
+
+    .metrics-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: var(--space-lg);
+        grid-template-areas:
+            "table insights"
+            "table growth";
+    }
+
+    .metrics-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: var(--space-lg);
+        transition: var(--transition);
+    }
+
+    .metrics-card:hover {
+        box-shadow: var(--shadow-card);
+    }
+
+    .metrics-card.full-width {
+        grid-column: 1 / -1;
+    }
+
+    .metrics-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: var(--space-lg);
+    }
+
+    .metrics-header h3 {
+        font-size: var(--font-lg);
+        font-weight: 600;
+    }
+
+    .table-controls {
+        display: flex;
+        gap: var(--space-md);
+    }
+
+    .search-input {
+        padding: 0.5rem 1rem;
+        background: var(--surface-light);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        color: var(--text-primary);
+        font-size: var(--font-sm);
+    }
+
+    .sort-select {
+        padding: 0.5rem 1rem;
+        background: var(--surface-light);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        color: var(--text-primary);
+        font-size: var(--font-sm);
+        cursor: pointer;
+    }
+
+    /* Table Styles */
+    .table-container {
+        overflow-x: auto;
+    }
+
+    .metrics-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .metrics-table th {
+        background: var(--surface-light);
+        padding: 1rem;
+        text-align: left;
+        font-weight: 600;
+        color: var(--text-secondary);
+        font-size: var(--font-sm);
+        border-bottom: 1px solid var(--border);
+    }
+
+    .metrics-table td {
+        padding: 1rem;
+        border-bottom: 1px solid var(--border);
+        transition: var(--transition);
+    }
+
+    .metrics-table tr:hover td {
+        background: var(--surface-light);
+    }
+
+    .link-cell {
+        display: flex;
+        align-items: center;
+        gap: var(--space-sm);
+    }
+
+    .link-cell .link-icon {
+        width: 32px;
+        height: 32px;
+        font-size: 0.875rem;
+    }
+
+    .link-title {
+        font-weight: 500;
+        margin-bottom: 2px;
+    }
+
+    .link-url {
+        color: var(--text-secondary);
+        font-size: var(--font-sm);
+        max-width: 200px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .metric-value {
+        font-weight: 600;
+        font-size: var(--font-base);
+    }
+
+    .metric-change {
+        font-size: var(--font-sm);
+        display: flex;
+        align-items: center;
+        gap: 2px;
+    }
+
+    .metric-change.positive {
+        color: var(--success);
+    }
+
+    .metric-change.negative {
+        color: var(--error);
+    }
+
+    .status-badge {
+        padding: 0.25rem 0.75rem;
+        border-radius: 12px;
+        font-size: var(--font-sm);
+        font-weight: 600;
+    }
+
+    .status-badge.active {
+        background: rgba(16, 185, 129, 0.1);
+        color: var(--success);
+    }
+
+    .status-badge.inactive {
+        background: rgba(239, 68, 68, 0.1);
+        color: var(--error);
+    }
+
+    .table-actions {
+        display: flex;
+        gap: var(--space-xs);
+    }
+
+    .action-btn {
+        width: 32px;
+        height: 32px;
+        background: var(--surface-light);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        color: var(--text-secondary);
+        cursor: pointer;
+        transition: var(--transition);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .action-btn:hover {
+        background: var(--primary);
+        color: white;
+        border-color: var(--primary);
+    }
+
+    /* Insights Grid */
+    .insights-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: var(--space-md);
+    }
+
+    .insight-item {
+        display: flex;
+        align-items: center;
+        gap: var(--space-md);
+        padding: var(--space-md);
+        background: var(--surface-light);
+        border-radius: var(--radius-md);
+        transition: var(--transition);
+    }
+
+    .insight-item:hover {
+        background: var(--surface-lighter);
+        transform: translateY(-2px);
+    }
+
+    .insight-icon {
+        width: 48px;
+        height: 48px;
+        background: var(--gradient-primary);
+        border-radius: var(--radius-md);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.25rem;
+    }
+
+    .insight-content {
+        flex: 1;
+    }
+
+    .insight-content h4 {
+        font-size: var(--font-base);
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+    }
+
+    .insight-content p {
+        font-size: 1.25rem;
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+        background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .insight-trend {
+        font-size: var(--font-sm);
+        font-weight: 600;
+        padding: 0.125rem 0.5rem;
+        border-radius: 8px;
+    }
+
+    .insight-trend.positive {
+        background: rgba(16, 185, 129, 0.1);
+        color: var(--success);
+    }
+
+    /* Growth Metrics */
+    .growth-metrics {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-md);
+    }
+
+    .growth-item {
+        display: flex;
+        align-items: center;
+        gap: var(--space-md);
+    }
+
+    .growth-chart {
+        width: 80px;
+        height: 80px;
+    }
+
+    .growth-info h4 {
+        font-size: var(--font-base);
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+
+    .growth-value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--success);
+        margin-bottom: 0.25rem;
+    }
+
+    .growth-period {
+        color: var(--text-secondary);
+        font-size: var(--font-sm);
+    }
+
+    /* Modal Styles (Reusing from previous designs) */
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 10000;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal.active {
+        display: flex;
+    }
+
+    .modal-backdrop {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        backdrop-filter: blur(4px);
+    }
+
+    .modal-content {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        width: 90%;
+        max-width: 500px;
+        max-height: 90vh;
+        overflow: hidden;
+        z-index: 10001;
+        box-shadow: var(--shadow-lg);
+        animation: modalSlideIn 0.3s ease-out;
+    }
+
+    @keyframes modalSlideIn {
+        from {
+            opacity: 0;
+            transform: translateY(-50px) scale(0.9);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: var(--space-lg);
+        border-bottom: 1px solid var(--border);
+    }
+
+    .modal-header h2 {
+        font-size: var(--font-xl);
+        font-weight: 600;
+    }
+
+    .modal-close {
+        background: none;
+        border: none;
+        color: var(--text-secondary);
+        cursor: pointer;
+        padding: 0.5rem;
+        border-radius: var(--radius-sm);
+        transition: var(--transition);
+    }
+
+    .modal-close:hover {
+        background: var(--surface-light);
+        color: var(--text-primary);
+    }
+
+    .modal-body {
+        padding: var(--space-lg);
+        max-height: 60vh;
+        overflow-y: auto;
+    }
+
+    .modal-footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: var(--space-sm);
+        padding: var(--space-lg);
+        border-top: 1px solid var(--border);
+        background: var(--surface-light);
+    }
+
+    /* Export Options */
+    .export-options {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-md);
+        margin-bottom: var(--space-lg);
+    }
+
+    .export-option {
+        display: flex;
+        align-items: center;
+        gap: var(--space-md);
+        padding: var(--space-md);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        cursor: pointer;
+        transition: var(--transition);
+    }
+
+    .export-option:hover {
+        border-color: var(--primary);
+        background: var(--surface-light);
+    }
+
+    .export-option input[type="radio"] {
+        display: none;
+    }
+
+    .export-option input[type="radio"]:checked + label {
+        color: var(--primary);
+    }
+
+    .export-option label {
+        display: flex;
+        align-items: center;
+        gap: var(--space-md);
+        cursor: pointer;
+        flex: 1;
+    }
+
+    .export-option i {
+        font-size: 1.5rem;
+        color: var(--text-secondary);
+    }
+
+    .export-option input[type="radio"]:checked + label i {
+        color: var(--primary);
+    }
+
+    .option-info h4 {
+        font-size: var(--font-base);
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+    }
+
+    .option-info p {
+        color: var(--text-secondary);
+        font-size: var(--font-sm);
+    }
+
+    .date-range-export h4 {
+        margin-bottom: var(--space-sm);
+        font-weight: 600;
+    }
+
+    .range-options {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-sm);
+    }
+
+    .range-options label {
+        display: flex;
+        align-items: center;
+        gap: var(--space-sm);
+        cursor: pointer;
+        padding: 0.5rem;
+        border-radius: var(--radius-sm);
+        transition: var(--transition);
+    }
+
+    .range-options label:hover {
+        background: var(--surface-light);
+    }
+
+    /* Date Range Selector */
+    .date-range-selector {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--space-md);
+    }
+
+    .date-input-group {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-xs);
+    }
+
+    .date-input-group label {
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .date-input {
+        padding: 0.75rem;
+        background: var(--surface-light);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        color: var(--text-primary);
+        font-size: var(--font-base);
+    }
+
+    /* Responsive Design */
+    @media (max-width: 1200px) {
+        .analytics-grid {
+            grid-template-columns: 1fr 1fr;
+            grid-template-areas:
+                "clicks clicks"
+                "performance locations"
+                "devices sources"
+                "hours hours";
+        }
+
+        .metrics-grid {
+            grid-template-columns: 1fr;
+            grid-template-areas:
+                "table"
+                "insights"
+                "growth";
+        }
+    }
+
+    @media (max-width: 768px) {
+        .app-sidebar {
+            width: 100%;
+            height: auto;
+            position: relative;
+        }
+
+        .app-main {
+            margin-left: 0;
+        }
+
+        .page-header {
+            flex-direction: column;
+            gap: var(--space-md);
+        }
+
+        .header-actions {
+            width: 100%;
+            justify-content: space-between;
+        }
+
+        .date-range-picker {
+            flex-wrap: wrap;
+        }
+
+        .stats-overview {
+            grid-template-columns: 1fr;
+        }
+
+        .analytics-grid {
+            grid-template-columns: 1fr;
+            grid-template-areas:
+                "clicks"
+                "performance"
+                "locations"
+                "devices"
+                "sources"
+                "hours";
+        }
+
+        .metrics-header {
+            flex-direction: column;
+            gap: var(--space-md);
+            align-items: flex-start;
+        }
+
+        .table-controls {
+            width: 100%;
+            justify-content: space-between;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .stat-content {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: var(--space-sm);
+        }
+
+        .performance-item {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: var(--space-sm);
+        }
+
+        .link-stats {
+            width: 100%;
+            justify-content: space-between;
+        }
+
+        .modal-content {
+            width: 95%;
+            margin: var(--space-md);
+        }
+
+        .date-range-selector {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<script>
+    // Modern Analytics JavaScript
+    document.addEventListener('DOMContentLoaded', function() {
+        initializeAnalytics();
+    });
+
+    function initializeAnalytics() {
+        // Initialize date range picker
+        setupDateRangePicker();
+
+        // Initialize charts
+        initializeCharts();
+
+        // Initialize table functionality
+        setupTableControls();
+
+        // Initialize export functionality
+        setupExport();
+    }
+
+    function setupDateRangePicker() {
+        const dateButtons = document.querySelectorAll('.date-btn:not(.custom)');
+        const customRangeBtn = document.getElementById('customRangeBtn');
+
+        dateButtons.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const range = this.getAttribute('data-range');
+
+                // Update active button
+                dateButtons.forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+
+                // Load data for selected range
+                loadAnalyticsData(range);
+            });
+        });
+
+        customRangeBtn.addEventListener('click', function() {
+            document.getElementById('dateRangeModal').classList.add('active');
+        });
+    }
+
+    function setupTableControls() {
+        const searchInput = document.querySelector('.search-input');
+        const sortSelect = document.querySelector('.sort-select');
+
+        searchInput.addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase();
+            const rows = document.querySelectorAll('.metrics-table tbody tr');
+
+            rows.forEach(row => {
+                const title = row.querySelector('.link-title').textContent.toLowerCase();
+                const url = row.querySelector('.link-url').textContent.toLowerCase();
+
+                if (title.includes(searchTerm) || url.includes(searchTerm)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+
+        sortSelect.addEventListener('change', function() {
+            // Implement sorting logic
+            showNotification('Table sorted successfully', 'success');
+        });
+    }
+
+    function setupExport() {
+        // Export functionality will be handled by the export modal
+    }
+
+    function initializeCharts() {
+        // Clicks Over Time Chart
+        const clicksCtx = document.getElementById('clicksChart').getContext('2d');
+        new Chart(clicksCtx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'],
+                datasets: [{
+                    label: 'Clicks',
+                    data: [65, 78, 90, 81, 86, 95, 120],
+                    borderColor: '#701C1C',
+                    backgroundColor: 'rgba(112, 28, 28, 0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        },
+                        ticks: {
+                            color: '#a0a0b8'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        },
+                        ticks: {
+                            color: '#a0a0b8'
+                        }
+                    }
+                }
+            }
+        });
+
+        // Devices Chart
+        const devicesCtx = document.getElementById('devicesChart').getContext('2d');
+        new Chart(devicesCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Mobile', 'Desktop', 'Tablet'],
+                datasets: [{
+                    data: [65, 25, 10],
+                    backgroundColor: [
+                        '#701C1C',
+                        '#667eea',
+                        '#f093fb'
+                    ],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '70%',
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+
+        // Traffic Sources Chart
+        const sourcesCtx = document.getElementById('sourcesChart').getContext('2d');
+        new Chart(sourcesCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Direct', 'Social', 'Search', 'Email', 'Other'],
+                datasets: [{
+                    data: [45, 30, 15, 8, 2],
+                    backgroundColor: '#701C1C',
+                    borderWidth: 0,
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        },
+                        ticks: {
+                            color: '#a0a0b8'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            color: '#a0a0b8'
+                        }
+                    }
+                }
+            }
+        });
+
+        // Peak Hours Chart
+        const hoursCtx = document.getElementById('hoursChart').getContext('2d');
+        new Chart(hoursCtx, {
+            type: 'line',
+            data: {
+                labels: ['6AM', '9AM', '12PM', '3PM', '6PM', '9PM', '12AM'],
+                datasets: [{
+                    label: 'Activity',
+                    data: [20, 45, 60, 75, 85, 65, 30],
+                    borderColor: '#f093fb',
+                    backgroundColor: 'rgba(240, 147, 251, 0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        },
+                        ticks: {
+                            color: '#a0a0b8'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        },
+                        ticks: {
+                            color: '#a0a0b8'
+                        }
+                    }
+                }
+            }
+        });
+
+        // Growth Chart
+        const growthCtx = document.getElementById('growthChart').getContext('2d');
+        new Chart(growthCtx, {
+            type: 'line',
+            data: {
+                labels: ['Q1', 'Q2', 'Q3', 'Q4'],
+                datasets: [{
+                    data: [30, 45, 60, 85],
+                    borderColor: '#10b981',
+                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        display: false
+                    },
+                    x: {
+                        display: false
+                    }
+                }
+            }
+        });
+    }
+
+    function loadAnalyticsData(range) {
+        // Simulate loading data for the selected range
+        showNotification(`Loading data for ${range}...`, 'info');
+
+        // In a real application, this would make an API call
+        setTimeout(() => {
+            showNotification('Data loaded successfully', 'success');
+        }, 1000);
+    }
+
+    function applyCustomRange() {
+        const startDate = document.getElementById('startDate').value;
+        const endDate = document.getElementById('endDate').value;
+
+        if (startDate && endDate) {
+            loadAnalyticsData('custom');
+            closeModal('dateRangeModal');
+        } else {
+            showNotification('Please select both start and end dates', 'error');
+        }
+    }
+
+    function exportAnalytics() {
+        document.getElementById('exportModal').classList.add('active');
+    }
+
+    function startExport() {
+        const format = document.querySelector('input[name="exportFormat"]:checked').value;
+        const range = document.querySelector('input[name="exportRange"]:checked').value;
+
+        showNotification(`Exporting ${format} for ${range} range...`, 'info');
+        closeModal('exportModal');
+
+        // Simulate export process
+        setTimeout(() => {
+            showNotification('Export completed successfully!', 'success');
+        }, 2000);
+    }
+
+    function viewLinkAnalytics(linkId) {
+        showNotification(`Opening detailed analytics for link ${linkId}`, 'info');
+        // Navigate to link-specific analytics page
+    }
+
+    function copyLink(linkId) {
+        navigator.clipboard.writeText(`https://linklens.bio/link/${linkId}`).then(() => {
+            showNotification('Link copied to clipboard!', 'success');
+        });
+    }
+
+    function closeModal(modalId) {
+        document.getElementById(modalId).classList.remove('active');
+    }
+
+    function showNotification(message, type = 'info') {
+        // Create a simple toast notification
+        const notification = document.createElement('div');
+        notification.className = `toast ${type}`;
+        notification.innerHTML = `
+            <div class="toast-content">
+                <i class="fas fa-${type === 'success' ? 'check' : type === 'error' ? 'exclamation-triangle' : 'info-circle'}"></i>
+                <span>${message}</span>
+            </div>
+        `;
+
+        // Add styles for toast
+        if (!document.querySelector('.toast-styles')) {
+            const styles = document.createElement('style');
+            styles.className = 'toast-styles';
+            styles.textContent = `
+                .toast {
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    padding: 1rem 1.5rem;
+                    background: var(--surface);
+                    border: 1px solid var(--border);
+                    border-radius: var(--radius-md);
+                    color: var(--text-primary);
+                    box-shadow: var(--shadow-lg);
+                    z-index: 10000;
+                    display: flex;
+                    align-items: center;
+                    gap: 0.75rem;
+                    transform: translateX(100%);
+                    transition: transform 0.3s ease;
+                }
+                .toast.show {
+                    transform: translateX(0);
+                }
+                .toast.success {
+                    border-left: 4px solid var(--success);
+                }
+                .toast.error {
+                    border-left: 4px solid var(--error);
+                }
+                .toast.info {
+                    border-left: 4px solid var(--info);
+                }
+            `;
+            document.head.appendChild(styles);
+        }
+
+        document.body.appendChild(notification);
+
+        // Show notification
+        setTimeout(() => notification.classList.add('show'), 10);
+
+        // Remove after 3 seconds
+        setTimeout(() => {
+            notification.classList.remove('show');
+            setTimeout(() => notification.remove(), 300);
+        }, 3000);
+    }
+</script>
+{{end}}

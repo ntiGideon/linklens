@@ -9,6 +9,7 @@ import (
 	"github.com/ntiGideon/internal/auth"
 	"github.com/ntiGideon/internal/models"
 	validator "github.com/ntiGideon/internal/validators"
+	"golang.org/x/crypto/bcrypt"
 	"net/http"
 	"strconv"
 	"time"
@@ -54,6 +55,190 @@ func (app *application) registerPage(w http.ResponseWriter, r *http.Request) {
 	pageData.Form = models.RegisterDto{}
 	pageData.Toast = app.getToast(r)
 	app.render(w, r, http.StatusOK, "register.gohtml", pageData)
+}
+
+// Add this to your existing handler file
+func (app *application) analyticsPage(w http.ResponseWriter, r *http.Request) {
+	pageData := app.newTemplate(r)
+
+	userId := app.sessionManager.GetInt(r.Context(), "authenticatedUserID")
+	if userId == 0 {
+		http.Redirect(w, r, "/login", http.StatusSeeOther)
+		return
+	}
+
+	// Parse date range from query parameters
+	dateRange := parseDateRangeFromRequest(r)
+
+	// Get analytics data
+	analyticsData, err := app.analyticsClient.GetAnalyticsData(r.Context(), userId, dateRange)
+	if err != nil {
+		app.serverError(w, r, err)
+		return
+	}
+
+	// Get user data for the template
+	userData, err := app.userClient.GetUserById(r.Context(), userId)
+	if err != nil {
+		app.serverError(w, r, err)
+		return
+	}
+
+	// Calculate top link clicks for stats
+	//topLinkClicks := 0
+	//if len(analyticsData.TopLinks) > 0 {
+	//	topLinkClicks = analyticsData.TopLinks[0].ClickCount
+	//}
+
+	// Add additional calculated fields
+	analyticsData.User = userData
+	analyticsData.Profile = userData.Edges.Profile
+
+	pageData.AnalyticsData = *analyticsData
+	pageData.Toast = app.getToast(r)
+
+	app.render(w, r, http.StatusOK, "analytics.gohtml", pageData)
+}
+
+// Helper function to parse date range from request
+func parseDateRangeFromRequest(r *http.Request) models.DateRange {
+	rangeParam := r.URL.Query().Get("range")
+	if rangeParam == "" {
+		rangeParam = "30d" // Default to 30 days
+	}
+
+	dateRange := models.DateRange{
+		Range: rangeParam,
+	}
+
+	// Handle custom date range
+	if rangeParam == "custom" {
+		startDateStr := r.URL.Query().Get("start_date")
+		endDateStr := r.URL.Query().Get("end_date")
+
+		if startDateStr != "" {
+			if startDate, err := time.Parse("2006-01-02", startDateStr); err == nil {
+				dateRange.StartDate = startDate
+			}
+		}
+		if endDateStr != "" {
+			if endDate, err := time.Parse("2006-01-02", endDateStr); err == nil {
+				dateRange.EndDate = endDate
+			}
+		}
+	}
+
+	return dateRange
+}
+
+// Add this method to handle analytics data export
+func (app *application) exportAnalytics(w http.ResponseWriter, r *http.Request) {
+	userId := app.sessionManager.GetInt(r.Context(), "authenticatedUserID")
+	if userId == 0 {
+		http.Error(w, "Unauthorized", http.StatusUnauthorized)
+		return
+	}
+
+	format := r.URL.Query().Get("format")
+	if format == "" {
+		format = "json"
+	}
+
+	dateRange := parseDateRangeFromRequest(r)
+	analyticsData, err := app.analyticsClient.GetAnalyticsData(r.Context(), userId, dateRange)
+	if err != nil {
+		app.serverError(w, r, err)
+		return
+	}
+
+	switch format {
+	case "csv":
+		app.exportAnalyticsCSV(w, analyticsData)
+	case "json":
+		app.exportAnalyticsJSON(w, r, analyticsData)
+	default:
+		http.Error(w, "Unsupported format", http.StatusBadRequest)
+	}
+}
+
+func (app *application) exportAnalyticsJSON(w http.ResponseWriter, r *http.Request, data *models.AnalyticsData) {
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Content-Disposition", "attachment; filename=analytics.json")
+
+	if err := json.NewEncoder(w).Encode(data); err != nil {
+		app.serverError(w, r, err)
+	}
+}
+
+func (app *application) exportAnalyticsCSV(w http.ResponseWriter, data *models.AnalyticsData) {
+	// Implement CSV export logic here
+	// This would convert the analytics data to CSV format
+	w.Header().Set("Content-Type", "text/csv")
+	w.Header().Set("Content-Disposition", "attachment; filename=analytics.csv")
+
+	// Basic CSV implementation
+	fmt.Fprintf(w, "Metric,Value\n")
+	fmt.Fprintf(w, "Total Clicks,%d\n", data.TotalClicks)
+	fmt.Fprintf(w, "Profile Views,%d\n", data.ProfileViews)
+	fmt.Fprintf(w, "Total Links,%d\n", data.TotalLinks)
+	fmt.Fprintf(w, "CTR,%.2f%%\n", data.CTR)
+	// Add more metrics as needed
+}
+
+func (app *application) linkPage(w http.ResponseWriter, r *http.Request) {
+	pageData := app.newTemplate(r)
+	customizeData, err := app.customizeClient.Customize(r.Context(), app.sessionManager.GetInt(r.Context(), "authenticatedUserID"))
+	if err != nil {
+		app.serverError(w, r, err)
+		return
+	}
+
+	userId := app.sessionManager.GetInt(r.Context(), "authenticatedUserID")
+
+	userData, err := app.userClient.GetUserById(r.Context(), userId)
+	if err != nil {
+		app.serverError(w, r, err)
+		return
+	}
+	links, err := app.linkClient.GetLinksByUser(r.Context(), userId)
+	if err != nil {
+		app.serverError(w, r, err)
+		return
+	}
+
+	// Calculate total clicks
+	totalClicks := 0
+	for _, l := range links {
+		totalClicks += l.ClickCount
+	}
+
+	// Count active links
+	activeLinks := 0
+	for _, l := range links {
+		if l.Status == "active" {
+			activeLinks++
+		}
+	}
+
+	recentClicks, err := app.linkClient.GetRecentClicksByUser(r.Context(), userId)
+	if err != nil {
+		recentClicks = []*ent.Click{}
+	}
+
+	dashboardData := models.DashboardData{
+		User:         userData,
+		Profile:      userData.Edges.Profile,
+		Links:        links,
+		TotalClicks:  totalClicks,
+		TotalLinks:   len(links),
+		ActiveLinks:  activeLinks,
+		RecentClicks: recentClicks,
+	}
+
+	pageData.Customize = *customizeData
+	pageData.DashboardData = dashboardData
+	pageData.Toast = app.getToast(r)
+	app.render(w, r, http.StatusOK, "links.gohtml", pageData)
 }
 
 func (app *application) createLink(w http.ResponseWriter, r *http.Request) {
@@ -528,7 +713,267 @@ func (app *application) customize(w http.ResponseWriter, r *http.Request) {
 		app.serverError(w, r, err)
 		return
 	}
+
+	userId := app.sessionManager.GetInt(r.Context(), "authenticatedUserID")
+
+	userData, err := app.userClient.GetUserById(r.Context(), userId)
+	if err != nil {
+		app.serverError(w, r, err)
+		return
+	}
+	links, err := app.linkClient.GetLinksByUser(r.Context(), userId)
+	if err != nil {
+		app.serverError(w, r, err)
+		return
+	}
+
+	// Calculate total clicks
+	totalClicks := 0
+	for _, l := range links {
+		totalClicks += l.ClickCount
+	}
+
+	// Count active links
+	activeLinks := 0
+	for _, l := range links {
+		if l.Status == "active" {
+			activeLinks++
+		}
+	}
+
+	recentClicks, err := app.linkClient.GetRecentClicksByUser(r.Context(), userId)
+	if err != nil {
+		recentClicks = []*ent.Click{}
+	}
+
+	dashboardData := models.DashboardData{
+		User:         userData,
+		Profile:      userData.Edges.Profile,
+		Links:        links,
+		TotalClicks:  totalClicks,
+		TotalLinks:   len(links),
+		ActiveLinks:  activeLinks,
+		RecentClicks: recentClicks,
+	}
+
 	pageData.Customize = *customizeData
+	pageData.DashboardData = dashboardData
 	pageData.Toast = app.getToast(r)
 	app.render(w, r, http.StatusOK, "customize.gohtml", pageData)
+}
+
+// Add to your handler file
+func (app *application) settingsPage(w http.ResponseWriter, r *http.Request) {
+	pageData := app.newTemplate(r)
+
+	userId := app.sessionManager.GetInt(r.Context(), "authenticatedUserID")
+	if userId == 0 {
+		http.Redirect(w, r, "/login", http.StatusSeeOther)
+		return
+	}
+
+	// Get settings data
+	settingsData, err := app.settingsClient.GetSettingsData(r.Context(), userId)
+	if err != nil {
+		app.serverError(w, r, err)
+		return
+	}
+
+	pageData.SettingsData = *settingsData
+	pageData.Toast = app.getToast(r)
+
+	app.render(w, r, http.StatusOK, "settings.gohtml", pageData)
+}
+
+func (app *application) updateSettings(w http.ResponseWriter, r *http.Request) {
+	userId := app.sessionManager.GetInt(r.Context(), "authenticatedUserID")
+	if userId == 0 {
+		app.clientError(w, http.StatusUnauthorized)
+		return
+	}
+
+	var request models.UpdateSettingsRequest
+	if err := json.NewDecoder(r.Body).Decode(&request); err != nil {
+		app.clientError(w, http.StatusBadRequest)
+		return
+	}
+
+	var err error
+	switch request.Section {
+	case "account":
+		err = app.updateAccountSettings(w, r, userId, request.Settings)
+	case "profile":
+		err = app.updateProfileSettings(w, r, userId, request.Settings)
+	case "preferences":
+		err = app.updatePreferenceSettings(w, r, userId, request.Settings)
+	default:
+		app.clientError(w, http.StatusBadRequest)
+		return
+	}
+
+	if err != nil {
+		app.serverError(w, r, err)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]interface{}{
+		"success": true,
+		"message": "Settings updated successfully",
+	})
+}
+
+func (app *application) updateAccountSettings(w http.ResponseWriter, r *http.Request, userId int, settings map[string]interface{}) error {
+	accountSettings := models.AccountSettings{
+		Username: settings["username"].(string),
+		FullName: settings["fullName"].(string),
+	}
+
+	return app.settingsClient.UpdateAccountSettings(r.Context(), userId, accountSettings)
+}
+
+func (app *application) updateProfileSettings(w http.ResponseWriter, r *http.Request, userId int, settings map[string]interface{}) error {
+	profileSettings := models.ProfileSettings{
+		DisplayName: settings["displayName"].(string),
+		Bio:         settings["bio"].(string),
+		Location:    settings["location"].(string),
+		Website:     settings["website"].(string),
+	}
+
+	return app.settingsClient.UpdateProfileSettings(r.Context(), userId, profileSettings)
+}
+
+func (app *application) updatePreferenceSettings(w http.ResponseWriter, r *http.Request, userId int, settings map[string]interface{}) error {
+	// Implement preference updates
+	return nil
+}
+
+func (app *application) changePassword(w http.ResponseWriter, r *http.Request) {
+	userId := app.sessionManager.GetInt(r.Context(), "authenticatedUserID")
+	if userId == 0 {
+		app.clientError(w, http.StatusUnauthorized)
+		return
+	}
+
+	var request models.ChangePasswordRequest
+	if err := json.NewDecoder(r.Body).Decode(&request); err != nil {
+		app.clientError(w, http.StatusBadRequest)
+		return
+	}
+
+	if request.NewPassword != request.ConfirmPassword {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(map[string]interface{}{
+			"success": false,
+			"message": "New passwords do not match",
+		})
+		return
+	}
+
+	err := app.settingsClient.ChangePassword(r.Context(), userId, request.CurrentPassword, request.NewPassword)
+	if err != nil {
+		if errors.Is(err, models.InvalidCredentialsError) {
+			w.Header().Set("Content-Type", "application/json")
+			json.NewEncoder(w).Encode(map[string]interface{}{
+				"success": false,
+				"message": "Current password is incorrect",
+			})
+			return
+		}
+		app.serverError(w, r, err)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]interface{}{
+		"success": true,
+		"message": "Password changed successfully",
+	})
+}
+
+func (app *application) deleteAccount(w http.ResponseWriter, r *http.Request) {
+	userId := app.sessionManager.GetInt(r.Context(), "authenticatedUserID")
+	if userId == 0 {
+		app.clientError(w, http.StatusUnauthorized)
+		return
+	}
+
+	// Verify password
+	var request struct {
+		Password string `json:"password"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&request); err != nil {
+		app.clientError(w, http.StatusBadRequest)
+		return
+	}
+
+	// Verify password before deletion
+	userData, err := app.userClient.GetUserById(r.Context(), userId)
+	if err != nil {
+		app.serverError(w, r, err)
+		return
+	}
+
+	if userData.Password != "" {
+		err = bcrypt.CompareHashAndPassword([]byte(userData.Password), []byte(request.Password))
+		if err != nil {
+			w.Header().Set("Content-Type", "application/json")
+			json.NewEncoder(w).Encode(map[string]interface{}{
+				"success": false,
+				"message": "Password is incorrect",
+			})
+			return
+		}
+	}
+
+	err = app.settingsClient.DeleteAccount(r.Context(), userId)
+	if err != nil {
+		app.serverError(w, r, err)
+		return
+	}
+
+	// Logout user
+	app.sessionManager.Remove(r.Context(), "authenticatedUserID")
+	app.sessionManager.Destroy(r.Context())
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]interface{}{
+		"success":  true,
+		"message":  "Account deleted successfully",
+		"redirect": "/",
+	})
+}
+
+func (app *application) exportData(w http.ResponseWriter, r *http.Request) {
+	userId := app.sessionManager.GetInt(r.Context(), "authenticatedUserID")
+	if userId == 0 {
+		app.clientError(w, http.StatusUnauthorized)
+		return
+	}
+
+	// Get user data for export
+	userData, err := app.userClient.GetUserById(r.Context(), userId)
+	if err != nil {
+		app.serverError(w, r, err)
+		return
+	}
+
+	links, err := app.linkClient.GetLinksByUser(r.Context(), userId)
+	if err != nil {
+		app.serverError(w, r, err)
+		return
+	}
+
+	exportData := map[string]interface{}{
+		"user":        userData,
+		"links":       links,
+		"exported_at": time.Now(),
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Content-Disposition", "attachment; filename=linklens-export.json")
+
+	if err := json.NewEncoder(w).Encode(exportData); err != nil {
+		app.serverError(w, r, err)
+	}
 }

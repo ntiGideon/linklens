@@ -1,0 +1,1883 @@
+{{define "title"}}Settings - LinkLens{{end}}
+
+{{define "description"}}Manage your account settings, preferences, and security.{{end}}
+
+{{define "main"}}
+<div class="app-container">
+    {{template "sidebar" .}}
+
+    <!-- Main Content -->
+    <main class="app-main pt-6 mt-6">
+        <header class="page-header">
+            <div class="header-content">
+                <h1 class="page-title">Account Settings</h1>
+                <p class="page-subtitle">Manage your preferences and security settings</p>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-outline" onclick="exportData()">
+                    <i class="fas fa-download"></i>
+                    Export Data
+                </button>
+            </div>
+        </header>
+
+        <!-- Quick Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>Protected</h3>
+                    <p>Account Status</p>
+                </div>
+                <div class="stat-trend positive">
+                    <i class="fas fa-check"></i>
+                    Secure
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-user-cog"></i>
+                </div>
+                <div class="stat-content">
+{{/*                    <h3>{{.SettingsData.ActiveSessions}}</h3>*/}}
+                    <p>Active Sessions</p>
+                </div>
+                <div class="stat-trend">
+                    <i class="fas fa-laptop"></i>
+                    Online
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-bell"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{if .SettingsData.Account.EmailNotifications}}On{{else}}Off{{end}}</h3>
+                    <p>Notifications</p>
+                </div>
+                <div class="stat-trend {{if .SettingsData.Account.EmailNotifications}}positive{{end}}">
+                    <i class="fas fa-{{if .SettingsData.Account.EmailNotifications}}toggle-on{{else}}toggle-off{{end}}"></i>
+                    {{if .SettingsData.Account.EmailNotifications}}Enabled{{else}}Disabled{{end}}
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-key"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{if .SettingsData.Security.TwoFactorEnabled}}2FA{{else}}Basic{{end}}</h3>
+                    <p>Security Level</p>
+                </div>
+                <div class="stat-trend {{if .SettingsData.Security.TwoFactorEnabled}}positive{{else}}negative{{end}}">
+                    <i class="fas fa-{{if .SettingsData.Security.TwoFactorEnabled}}lock{{else}}unlock{{end}}"></i>
+                    {{if .SettingsData.Security.TwoFactorEnabled}}Secure{{else}}Basic{{end}}
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Layout -->
+        <div class="settings-container">
+            <!-- Settings Navigation -->
+            <div class="settings-nav">
+                <div class="nav-section">
+                    <h3 class="nav-section-title">Account</h3>
+                    <div class="nav-items">
+                        <button class="nav-item active" data-section="account">
+                            <i class="fas fa-user-cog"></i>
+                            <span>Account Settings</span>
+                        </button>
+                        <button class="nav-item" data-section="profile">
+                            <i class="fas fa-id-card"></i>
+                            <span>Profile</span>
+                        </button>
+                        <button class="nav-item" data-section="security">
+                            <i class="fas fa-shield-alt"></i>
+                            <span>Security</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="nav-section">
+                    <h3 class="nav-section-title">Preferences</h3>
+                    <div class="nav-items">
+                        <button class="nav-item" data-section="appearance">
+                            <i class="fas fa-sliders-h"></i>
+                            <span>Appearance</span>
+                        </button>
+                        <button class="nav-item" data-section="notifications">
+                            <i class="fas fa-bell"></i>
+                            <span>Notifications</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="nav-section">
+                    <h3 class="nav-section-title">Billing</h3>
+                    <div class="nav-items">
+                        <button class="nav-item" data-section="billing">
+                            <i class="fas fa-credit-card"></i>
+                            <span>Plan & Billing</span>
+                        </button>
+                        <button class="nav-item" data-section="integrations">
+                            <i class="fas fa-plug"></i>
+                            <span>Integrations</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Content -->
+            <div class="settings-content">
+                <!-- Account Settings -->
+                <div class="settings-section active" id="account-section">
+                    <div class="section-header">
+                        <h2>Account Settings</h2>
+                        <p>Manage your basic account information and preferences</p>
+                    </div>
+
+                    <form class="settings-form" id="accountForm">
+                        <div class="form-card">
+                            <div class="card-header">
+                                <h3>Basic Information</h3>
+                                <p>Your primary account details</p>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label class="form-label">Email Address</label>
+                                        <input type="email" class="form-input" value="{{.SettingsData.User.Email}}" disabled>
+                                        <span class="form-help">Your email address cannot be changed</span>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label">Username</label>
+                                        <input type="text" class="form-input" value="{{.SettingsData.Account.Username}}">
+                                        <span class="form-help">Your unique username on LinkLens</span>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label">Full Name</label>
+                                        <input type="text" class="form-input" value="{{.SettingsData.Account.FullName}}">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-card">
+                            <div class="card-header">
+                                <h3>Preferences</h3>
+                                <p>Customize your experience</p>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label class="form-label">Language</label>
+                                        <select class="form-select">
+                                            <option value="en">English</option>
+                                            <option value="es">Spanish</option>
+                                            <option value="fr">French</option>
+                                            <option value="de">German</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label">Timezone</label>
+                                        <select class="form-select">
+                                            <option value="UTC">UTC</option>
+                                            <option value="EST">Eastern Time</option>
+                                            <option value="PST">Pacific Time</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-card">
+                            <div class="card-header">
+                                <h3>Email Notifications</h3>
+                                <p>Control which emails you receive</p>
+                            </div>
+                            <div class="card-body">
+                                <div class="toggle-list">
+                                    <div class="toggle-item">
+                                        <div class="toggle-content">
+                                            <h4>Email Notifications</h4>
+                                            <p>Receive important updates about your account</p>
+                                        </div>
+                                        <label class="toggle-switch">
+                                            <input type="checkbox" {{if .SettingsData.Account.EmailNotifications}}checked{{end}}>
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+
+                                    <div class="toggle-item">
+                                        <div class="toggle-content">
+                                            <h4>Marketing Emails</h4>
+                                            <p>Get updates about new features and promotions</p>
+                                        </div>
+                                        <label class="toggle-switch">
+                                            <input type="checkbox" {{if .SettingsData.Account.MarketingEmails}}checked{{end}}>
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-outline" onclick="resetForm('accountForm')">
+                                <i class="fas fa-undo"></i>
+                                Reset Changes
+                            </button>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i>
+                                Save Changes
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Profile Settings -->
+                <div class="settings-section" id="profile-section">
+                    <div class="section-header">
+                        <h2>Profile Settings</h2>
+                        <p>Customize how you appear to others</p>
+                    </div>
+
+                    <form class="settings-form" id="profileForm">
+                        <div class="form-card">
+                            <div class="card-header">
+                                <h3>Profile Picture</h3>
+                                <p>Your public profile image</p>
+                            </div>
+                            <div class="card-body">
+                                <div class="avatar-section">
+                                    <div class="avatar-upload">
+                                        <div class="avatar-preview">
+                                            <img src="{{if .SettingsData.Profile.ProfilePicture}}{{.SettingsData.Profile.ProfilePicture}}{{else}}/static/img/logo.jpg{{end}}"
+                                                 alt="Profile Picture" id="avatarImage">
+                                            <div class="avatar-overlay">
+                                                <i class="fas fa-camera"></i>
+                                                <span>Change Photo</span>
+                                            </div>
+                                        </div>
+                                        <input type="file" id="avatarUpload" accept="image/*">
+                                    </div>
+                                    <div class="avatar-info">
+                                        <h4>Upload a new photo</h4>
+                                        <p>Recommended: Square image, at least 400x400 pixels. JPG, PNG or GIF.</p>
+                                        <div class="avatar-actions">
+                                            <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('avatarUpload').click()">
+                                                <i class="fas fa-upload"></i>
+                                                Upload New
+                                            </button>
+                                            <button type="button" class="btn btn-outline btn-sm" onclick="removeAvatar()">
+                                                <i class="fas fa-trash"></i>
+                                                Remove
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-card">
+                            <div class="card-header">
+                                <h3>Profile Information</h3>
+                                <p>Your public profile details</p>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label class="form-label">Display Name</label>
+                                        <input type="text" class="form-input" value="{{.SettingsData.ProfileSettings.DisplayName}}">
+                                        <span class="form-help">This appears on your public profile</span>
+                                    </div>
+
+                                    <div class="form-group full-width">
+                                        <label class="form-label">
+                                            Bio
+                                            <span class="char-count" id="bioCharCount">0/200</span>
+                                        </label>
+                                        <textarea class="form-textarea" placeholder="Tell people about yourself...">{{.SettingsData.ProfileSettings.Bio}}</textarea>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label">Location</label>
+                                        <input type="text" class="form-input" value="{{.SettingsData.ProfileSettings.Location}}">
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label">Website</label>
+                                        <input type="url" class="form-input" value="{{.SettingsData.ProfileSettings.Website}}">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-outline" onclick="resetForm('profileForm')">
+                                <i class="fas fa-undo"></i>
+                                Reset Changes
+                            </button>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i>
+                                Update Profile
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Security Settings -->
+                <div class="settings-section" id="security-section">
+                    <div class="section-header">
+                        <h2>Security Settings</h2>
+                        <p>Protect your account and data</p>
+                    </div>
+
+                    <div class="security-cards">
+                        <div class="security-card">
+                            <div class="card-icon">
+                                <i class="fas fa-key"></i>
+                            </div>
+                            <div class="card-content">
+                                <h3>Password</h3>
+                                <p>Last changed {{.SettingsData.Security.PasswordAge}} days ago</p>
+                            </div>
+                            <div class="card-actions">
+                                <button class="btn btn-outline" onclick="showPasswordModal()">
+                                    Change Password
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="security-card">
+                            <div class="card-icon">
+                                <i class="fas fa-mobile-alt"></i>
+                            </div>
+                            <div class="card-content">
+                                <h3>Two-Factor Authentication</h3>
+                                <p>Add an extra layer of security</p>
+                                <div class="security-status {{if .SettingsData.Security.TwoFactorEnabled}}active{{else}}inactive{{end}}">
+                                    <i class="fas fa-circle"></i>
+                                    {{if .SettingsData.Security.TwoFactorEnabled}}Enabled{{else}}Disabled{{end}}
+                                </div>
+                            </div>
+                            <div class="card-actions">
+                                <label class="toggle-switch">
+                                    <input type="checkbox" {{if .SettingsData.Security.TwoFactorEnabled}}checked{{end}}>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="security-card">
+                            <div class="card-icon">
+                                <i class="fas fa-laptop"></i>
+                            </div>
+                            <div class="card-content">
+                                <h3>Active Sessions</h3>
+                                <p>{{.SettingsData.Security.ActiveSessions}} active session</p>
+                                <div class="security-status active">
+                                    <i class="fas fa-circle"></i>
+                                    Secure
+                                </div>
+                            </div>
+                            <div class="card-actions">
+                                <button class="btn btn-outline" onclick="showSessionsModal()">
+                                    Manage Sessions
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-card danger-zone">
+                        <div class="card-header">
+                            <h3>Danger Zone</h3>
+                            <p>Irreversible and destructive actions</p>
+                        </div>
+                        <div class="card-body">
+                            <div class="danger-actions">
+                                <div class="danger-item">
+                                    <div class="danger-content">
+                                        <h4>Export Account Data</h4>
+                                        <p>Download all your data in JSON format</p>
+                                    </div>
+                                    <button class="btn btn-outline" onclick="exportData()">
+                                        <i class="fas fa-download"></i>
+                                        Export Data
+                                    </button>
+                                </div>
+
+                                <div class="danger-item">
+                                    <div class="danger-content">
+                                        <h4>Delete Account</h4>
+                                        <p>Permanently delete your account and all data</p>
+                                    </div>
+                                    <button class="btn btn-danger" onclick="showDeleteModal()">
+                                        <i class="fas fa-trash"></i>
+                                        Delete Account
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Modals -->
+<div class="modal" id="passwordModal">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Change Password</h2>
+            <button class="modal-close" onclick="closeModal('passwordModal')">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <form id="passwordForm" class="modal-form">
+                <div class="form-group">
+                    <label class="form-label">Current Password</label>
+                    <input type="password" class="form-input" id="currentPassword" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">New Password</label>
+                    <input type="password" class="form-input" id="newPassword" required>
+                    <div class="password-strength">
+                        <div class="strength-bar">
+                            <div class="strength-fill" data-strength="0"></div>
+                        </div>
+                        <span class="strength-text">Password strength</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Confirm New Password</label>
+                    <input type="password" class="form-input" id="confirmPassword" required>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="closeModal('passwordModal')">Cancel</button>
+            <button class="btn btn-primary" onclick="changePassword()">
+                <i class="fas fa-key"></i>
+                Change Password
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="deleteModal">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Delete Account</h2>
+            <button class="modal-close" onclick="closeModal('deleteModal')">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="warning-section">
+                <div class="warning-icon">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <div class="warning-content">
+                    <h3>Are you absolutely sure?</h3>
+                    <p>This will permanently delete your LinkLens account and all associated data including:</p>
+                    <ul class="warning-list">
+                        <li><i class="fas fa-link"></i> All your links and their analytics</li>
+                        <li><i class="fas fa-chart-bar"></i> Your profile and customization settings</li>
+                        <li><i class="fas fa-crown"></i> Any premium features you have access to</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="verification-section">
+                <label class="form-label">Enter your password to confirm:</label>
+                <input type="password" class="form-input" id="deletePassword" placeholder="Your current password">
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="closeModal('deleteModal')">Cancel</button>
+            <button class="btn btn-danger" onclick="deleteAccount()">
+                <i class="fas fa-trash"></i>
+                Delete Account
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Toast -->
+<div class="toast-container">
+    <div class="toast" id="actionToast">
+        <div class="toast-icon">
+            <i class="fas fa-check"></i>
+        </div>
+        <div class="toast-content">
+            <div class="toast-title">Success</div>
+            <div class="toast-message">Action completed successfully</div>
+        </div>
+        <button class="toast-close" onclick="hideToast()">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+</div>
+
+<style>
+    /* Modern Design System with Original Brand Colors */
+    :root {
+        /* Original Brand Colors */
+        --primary: #701C1C;
+        --primary-light: #8a3a3a;
+        --primary-dark: #5a1515;
+        --primary-rgb: 112, 28, 28;
+
+        --background: #F8F9FA;
+        --surface: #FFFFFF;
+        --surface-light: #FDFDFD;
+        --surface-dark: #F1F3F4;
+        --text-primary: #212529;
+        --text-secondary: #6C757D;
+        --text-muted: #8D9499;
+        --text-light: #F0EAD6;
+
+        --border: #E9ECEF;
+        --border-light: #F1F3F4;
+        --border-dark: #DEE2E6;
+
+        /* Status Colors */
+        --success: #28A745;
+        --warning: #FFC107;
+        --error: #DC3545;
+        --info: #17A2B8;
+
+        /* Gradients */
+        --gradient-primary: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+        --gradient-surface: linear-gradient(135deg, var(--surface) 0%, var(--surface-light) 100%);
+        --gradient-card: linear-gradient(135deg, var(--surface) 0%, var(--surface-light) 100%);
+
+        /* Shadows */
+        --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
+        --shadow-md: 0 8px 25px rgba(0, 0, 0, 0.12);
+        --shadow-lg: 0 15px 40px rgba(0, 0, 0, 0.15);
+        --shadow-card: 0 4px 12px rgba(0, 0, 0, 0.08);
+
+        /* Typography */
+        --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        --font-sm: 0.875rem;
+        --font-base: 1rem;
+        --font-lg: 1.125rem;
+        --font-xl: 1.25rem;
+        --font-2xl: 1.5rem;
+
+        /* Spacing */
+        --space-xs: 0.5rem;
+        --space-sm: 1rem;
+        --space-md: 1.5rem;
+        --space-lg: 2rem;
+        --space-xl: 3rem;
+
+        /* Border Radius */
+        --radius-sm: 8px;
+        --radius-md: 12px;
+        --radius-lg: 16px;
+        --radius-xl: 20px;
+
+        /* Transitions */
+        --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: var(--font-family);
+        background: var(--background);
+        color: var(--text-primary);
+        line-height: 1.6;
+    }
+
+    /* Layout */
+    .app-container {
+        display: flex;
+        min-height: 100vh;
+        background: var(--background);
+    }
+
+    /* Main Content */
+    .app-main {
+        flex: 1;
+        margin-left: 280px;
+        padding: var(--space-lg);
+        background: var(--background);
+    }
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: var(--space-xl);
+    }
+
+    .page-title {
+        font-size: var(--font-2xl);
+        font-weight: 700;
+        margin-bottom: var(--space-xs);
+        color: var(--primary);
+    }
+
+    .page-subtitle {
+        color: var(--text-secondary);
+        font-size: var(--font-lg);
+    }
+
+    .header-actions {
+        display: flex;
+        align-items: center;
+        gap: var(--space-md);
+    }
+
+    /* Buttons */
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-xs);
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: var(--radius-md);
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        transition: var(--transition);
+        font-size: var(--font-sm);
+    }
+
+    .btn-primary {
+        background: var(--primary);
+        color: white;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .btn-primary:hover {
+        background: var(--primary-light);
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+    }
+
+    .btn-outline {
+        background: transparent;
+        color: var(--text-primary);
+        border: 2px solid var(--border);
+    }
+
+    .btn-outline:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+        background: rgba(112, 28, 28, 0.05);
+    }
+
+    .btn-sm {
+        padding: 0.5rem 1rem;
+        font-size: 0.875rem;
+    }
+
+    .btn-danger {
+        background: var(--error);
+        color: white;
+    }
+
+    .btn-danger:hover {
+        background: #dc2626;
+        transform: translateY(-2px);
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: var(--space-md);
+        margin-bottom: var(--space-xl);
+    }
+
+    .stat-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: var(--space-lg);
+        display: flex;
+        align-items: center;
+        gap: var(--space-md);
+        transition: var(--transition);
+        position: relative;
+        overflow: hidden;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: var(--primary);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-card);
+        border-color: var(--primary);
+    }
+
+    .stat-icon {
+        width: 60px;
+        height: 60px;
+        background: var(--primary);
+        border-radius: var(--radius-md);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: white;
+    }
+
+    .stat-content {
+        flex: 1;
+    }
+
+    .stat-content h3 {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+        color: var(--primary);
+    }
+
+    .stat-content p {
+        color: var(--text-secondary);
+        font-size: var(--font-sm);
+    }
+
+    .stat-trend {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        font-size: var(--font-sm);
+        font-weight: 600;
+        padding: 0.25rem 0.5rem;
+        border-radius: 12px;
+        background: rgba(40, 167, 69, 0.1);
+        color: var(--success);
+    }
+
+    .stat-trend.positive {
+        background: rgba(40, 167, 69, 0.1);
+        color: var(--success);
+    }
+
+    .stat-trend.negative {
+        background: rgba(220, 53, 69, 0.1);
+        color: var(--error);
+    }
+
+    /* Settings Layout */
+    .settings-container {
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        gap: var(--space-lg);
+        margin-top: var(--space-xl);
+    }
+
+    /* Settings Navigation */
+    .settings-nav {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: var(--space-lg);
+        position: sticky;
+        top: var(--space-lg);
+        align-self: flex-start;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .nav-section {
+        margin-bottom: var(--space-xl);
+    }
+
+    .nav-section:last-child {
+        margin-bottom: 0;
+    }
+
+    .nav-section-title {
+        font-size: var(--font-sm);
+        font-weight: 600;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: var(--space-md);
+        padding-left: var(--space-sm);
+    }
+
+    .nav-items {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-xs);
+    }
+
+    .nav-item {
+        display: flex;
+        align-items: center;
+        gap: var(--space-md);
+        padding: var(--space-md);
+        background: transparent;
+        border: none;
+        border-radius: var(--radius-md);
+        color: var(--text-secondary);
+        cursor: pointer;
+        transition: var(--transition);
+        text-align: left;
+        width: 100%;
+    }
+
+    .nav-item:hover {
+        background: var(--surface-light);
+        color: var(--text-primary);
+    }
+
+    .nav-item.active {
+        background: var(--primary);
+        color: white;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .nav-item i {
+        width: 20px;
+        text-align: center;
+    }
+
+    /* Settings Content */
+    .settings-content {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .settings-section {
+        display: none;
+        padding: var(--space-xl);
+    }
+
+    .settings-section.active {
+        display: block;
+        animation: fadeInUp 0.3s ease-out;
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .section-header {
+        margin-bottom: var(--space-xl);
+        padding-bottom: var(--space-lg);
+        border-bottom: 1px solid var(--border);
+    }
+
+    .section-header h2 {
+        font-size: var(--font-xl);
+        font-weight: 600;
+        margin-bottom: var(--space-xs);
+        color: var(--text-primary);
+    }
+
+    .section-header p {
+        color: var(--text-secondary);
+        font-size: var(--font-lg);
+    }
+
+    /* Form Cards */
+    .form-card {
+        background: var(--surface-light);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        margin-bottom: var(--space-lg);
+        overflow: hidden;
+        transition: var(--transition);
+    }
+
+    .form-card:hover {
+        box-shadow: var(--shadow-sm);
+    }
+
+    .form-card.danger-zone {
+        border-color: var(--error);
+        background: rgba(220, 53, 69, 0.02);
+    }
+
+    .card-header {
+        padding: var(--space-lg);
+        border-bottom: 1px solid var(--border);
+        background: var(--surface);
+    }
+
+    .card-header h3 {
+        font-size: var(--font-lg);
+        font-weight: 600;
+        margin-bottom: var(--space-xs);
+        color: var(--text-primary);
+    }
+
+    .card-header p {
+        color: var(--text-secondary);
+        font-size: var(--font-sm);
+    }
+
+    .card-body {
+        padding: var(--space-lg);
+    }
+
+    /* Form Styles */
+    .settings-form {
+        max-width: none;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: var(--space-lg);
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-sm);
+    }
+
+    .form-group.full-width {
+        grid-column: 1 / -1;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: var(--text-primary);
+        font-size: var(--font-base);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .char-count {
+        font-size: var(--font-sm);
+        color: var(--text-muted);
+        font-weight: normal;
+    }
+
+    .form-input, .form-select, .form-textarea {
+        padding: 0.875rem 1rem;
+        background: var(--surface);
+        border: 2px solid var(--border);
+        border-radius: var(--radius-sm);
+        color: var(--text-primary);
+        font-size: var(--font-base);
+        transition: var(--transition);
+        font-family: inherit;
+    }
+
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(112, 28, 28, 0.1);
+    }
+
+    .form-textarea {
+        resize: vertical;
+        min-height: 100px;
+    }
+
+    .form-help {
+        font-size: var(--font-sm);
+        color: var(--text-muted);
+    }
+
+    /* Avatar Section */
+    .avatar-section {
+        display: flex;
+        align-items: flex-start;
+        gap: var(--space-xl);
+        padding: var(--space-lg);
+        background: var(--surface);
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border);
+    }
+
+    .avatar-upload {
+        position: relative;
+    }
+
+    .avatar-preview {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        overflow: hidden;
+        border: 3px solid var(--primary);
+        cursor: pointer;
+        position: relative;
+        transition: var(--transition);
+    }
+
+    .avatar-preview:hover {
+        transform: scale(1.05);
+        box-shadow: var(--shadow-md);
+    }
+
+    .avatar-preview img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .avatar-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(112, 28, 28, 0.8);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        opacity: 0;
+        transition: var(--transition);
+    }
+
+    .avatar-preview:hover .avatar-overlay {
+        opacity: 1;
+    }
+
+    .avatar-info {
+        flex: 1;
+    }
+
+    .avatar-info h4 {
+        margin-bottom: var(--space-xs);
+        color: var(--text-primary);
+    }
+
+    .avatar-info p {
+        color: var(--text-secondary);
+        margin-bottom: var(--space-md);
+        line-height: 1.5;
+    }
+
+    .avatar-actions {
+        display: flex;
+        gap: var(--space-sm);
+    }
+
+    /* Toggle Switches */
+    .toggle-list {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-md);
+    }
+
+    .toggle-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: var(--space-md);
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        transition: var(--transition);
+    }
+
+    .toggle-item:hover {
+        border-color: var(--primary);
+    }
+
+    .toggle-content h4 {
+        font-weight: 600;
+        margin-bottom: 2px;
+        color: var(--text-primary);
+    }
+
+    .toggle-content p {
+        color: var(--text-secondary);
+        font-size: var(--font-sm);
+    }
+
+    .toggle-switch {
+        position: relative;
+        display: inline-block;
+        width: 50px;
+        height: 26px;
+    }
+
+    .toggle-switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+    .toggle-slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: var(--surface-dark);
+        border-radius: 34px;
+        transition: var(--transition);
+    }
+
+    .toggle-slider:before {
+        content: '';
+        position: absolute;
+        height: 20px;
+        width: 20px;
+        left: 3px;
+        bottom: 3px;
+        background: white;
+        border-radius: 50%;
+        transition: var(--transition);
+        box-shadow: var(--shadow-sm);
+    }
+
+    input:checked + .toggle-slider {
+        background: var(--primary);
+    }
+
+    input:checked + .toggle-slider:before {
+        transform: translateX(24px);
+    }
+
+    /* Security Cards */
+    .security-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: var(--space-lg);
+        margin-bottom: var(--space-xl);
+    }
+
+    .security-card {
+        background: var(--surface-light);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: var(--space-lg);
+        display: flex;
+        gap: var(--space-md);
+        transition: var(--transition);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .security-card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+        border-color: var(--primary);
+    }
+
+    .security-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: var(--primary);
+        transform: scaleX(0);
+        transition: transform 0.3s ease;
+    }
+
+    .security-card:hover::before {
+        transform: scaleX(1);
+    }
+
+    .card-icon {
+        width: 60px;
+        height: 60px;
+        background: var(--primary);
+        border-radius: var(--radius-lg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.5rem;
+        flex-shrink: 0;
+    }
+
+    .card-content {
+        flex: 1;
+    }
+
+    .card-content h3 {
+        font-size: var(--font-lg);
+        font-weight: 600;
+        margin-bottom: var(--space-xs);
+        color: var(--text-primary);
+    }
+
+    .card-content p {
+        color: var(--text-secondary);
+        margin-bottom: var(--space-sm);
+        font-size: var(--font-sm);
+    }
+
+    .security-status {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-xs);
+        padding: 0.25rem 0.75rem;
+        border-radius: 12px;
+        font-size: var(--font-sm);
+        font-weight: 600;
+    }
+
+    .security-status.active {
+        background: rgba(40, 167, 69, 0.1);
+        color: var(--success);
+    }
+
+    .security-status.inactive {
+        background: rgba(108, 117, 125, 0.1);
+        color: var(--text-muted);
+    }
+
+    .card-actions {
+        display: flex;
+        align-items: center;
+    }
+
+    /* Danger Zone */
+    .danger-actions {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-lg);
+    }
+
+    .danger-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: var(--space-lg);
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+    }
+
+    .danger-content h4 {
+        font-weight: 600;
+        margin-bottom: 2px;
+        color: var(--text-primary);
+    }
+
+    .danger-content p {
+        color: var(--text-secondary);
+        font-size: var(--font-sm);
+    }
+
+    /* Form Actions */
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: var(--space-md);
+        padding-top: var(--space-xl);
+        border-top: 1px solid var(--border);
+        margin-top: var(--space-xl);
+    }
+
+    /* Modals */
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 10000;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal.active {
+        display: flex;
+    }
+
+    .modal-backdrop {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(4px);
+    }
+
+    .modal-content {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        width: 90%;
+        max-width: 500px;
+        max-height: 90vh;
+        overflow: hidden;
+        z-index: 10001;
+        box-shadow: var(--shadow-lg);
+        animation: modalSlideIn 0.3s ease-out;
+    }
+
+    @keyframes modalSlideIn {
+        from {
+            opacity: 0;
+            transform: translateY(-50px) scale(0.9);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: var(--space-lg);
+        border-bottom: 1px solid var(--border);
+        background: var(--surface-light);
+    }
+
+    .modal-header h2 {
+        font-size: var(--font-xl);
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .modal-close {
+        background: none;
+        border: none;
+        color: var(--text-secondary);
+        cursor: pointer;
+        padding: 0.5rem;
+        border-radius: var(--radius-sm);
+        transition: var(--transition);
+    }
+
+    .modal-close:hover {
+        background: var(--surface-dark);
+        color: var(--text-primary);
+    }
+
+    .modal-body {
+        padding: var(--space-lg);
+        max-height: 60vh;
+        overflow-y: auto;
+    }
+
+    .modal-footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: var(--space-sm);
+        padding: var(--space-lg);
+        border-top: 1px solid var(--border);
+        background: var(--surface-light);
+    }
+
+    /* Warning Section in Modal */
+    .warning-section {
+        display: flex;
+        gap: var(--space-md);
+        padding: var(--space-lg);
+        background: rgba(220, 53, 69, 0.05);
+        border-radius: var(--radius-lg);
+        margin-bottom: var(--space-lg);
+    }
+
+    .warning-icon {
+        width: 40px;
+        height: 40px;
+        background: var(--error);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.25rem;
+        flex-shrink: 0;
+    }
+
+    .warning-content h3 {
+        color: var(--error);
+        margin-bottom: var(--space-sm);
+        font-size: var(--font-lg);
+    }
+
+    .warning-content p {
+        color: var(--text-secondary);
+        margin-bottom: var(--space-sm);
+    }
+
+    .warning-list {
+        margin: 0;
+        padding-left: 0;
+        list-style: none;
+    }
+
+    .warning-list li {
+        display: flex;
+        align-items: center;
+        gap: var(--space-sm);
+        color: var(--text-secondary);
+        margin-bottom: var(--space-xs);
+    }
+
+    .warning-list li i {
+        color: var(--error);
+        width: 16px;
+    }
+
+    .verification-section {
+        margin-top: var(--space-lg);
+    }
+
+    .verification-section label {
+        display: block;
+        margin-bottom: var(--space-sm);
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    /* Password Strength */
+    .password-strength {
+        margin-top: var(--space-xs);
+    }
+
+    .strength-bar {
+        height: 6px;
+        background: var(--surface-dark);
+        border-radius: 3px;
+        overflow: hidden;
+        margin-bottom: 6px;
+    }
+
+    .strength-fill {
+        height: 100%;
+        width: 0%;
+        background: var(--error);
+        border-radius: 3px;
+        transition: all 0.3s ease;
+    }
+
+    .strength-fill[data-strength="1"] { width: 20%; background: var(--error); }
+    .strength-fill[data-strength="2"] { width: 40%; background: var(--error); }
+    .strength-fill[data-strength="3"] { width: 60%; background: var(--warning); }
+    .strength-fill[data-strength="4"] { width: 80%; background: var(--warning); }
+    .strength-fill[data-strength="5"] { width: 100%; background: var(--success); }
+
+    .strength-text {
+        font-size: var(--font-sm);
+        color: var(--text-muted);
+    }
+
+    /* Toast */
+    .toast-container {
+        position: fixed;
+        bottom: var(--space-lg);
+        right: var(--space-lg);
+        z-index: 10000;
+    }
+
+    .toast {
+        display: flex;
+        align-items: center;
+        gap: var(--space-sm);
+        padding: var(--space-md);
+        background: var(--success);
+        color: white;
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-lg);
+        transform: translateY(100px);
+        opacity: 0;
+        transition: var(--transition);
+        min-width: 300px;
+    }
+
+    .toast.show {
+        transform: translateY(0);
+        opacity: 1;
+    }
+
+    .toast.error {
+        background: var(--error);
+    }
+
+    .toast.warning {
+        background: var(--warning);
+    }
+
+    .toast.info {
+        background: var(--info);
+    }
+
+    .toast-icon {
+        font-size: 1.25rem;
+    }
+
+    .toast-content {
+        flex: 1;
+    }
+
+    .toast-title {
+        font-weight: 600;
+        margin-bottom: 2px;
+    }
+
+    .toast-message {
+        font-size: var(--font-sm);
+        opacity: 0.9;
+    }
+
+    .toast-close {
+        background: none;
+        border: none;
+        color: white;
+        cursor: pointer;
+        padding: 4px;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 1024px) {
+        .settings-container {
+            grid-template-columns: 1fr;
+            gap: var(--space-lg);
+        }
+
+        .settings-nav {
+            position: static;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .app-main {
+            margin-left: 0;
+            padding: var(--space-md);
+        }
+
+        .page-header {
+            flex-direction: column;
+            gap: var(--space-md);
+        }
+
+        .header-actions {
+            width: 100%;
+            justify-content: space-between;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .settings-section {
+            padding: var(--space-lg);
+        }
+
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .security-cards {
+            grid-template-columns: 1fr;
+        }
+
+        .avatar-section {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .toggle-item {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: var(--space-md);
+        }
+
+        .danger-item {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: var(--space-md);
+        }
+
+        .form-actions {
+            flex-direction: column;
+        }
+
+        .security-card {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .card-actions {
+            justify-content: center;
+        }
+
+        .modal-content {
+            width: 95%;
+            margin: var(--space-md);
+        }
+    }
+
+    @media (max-width: 480px) {
+        .nav-item {
+            padding: var(--space-sm);
+        }
+    }
+</style>
+
+<script>
+    // Settings JavaScript
+    document.addEventListener('DOMContentLoaded', function() {
+        initializeSettings();
+    });
+
+    function initializeSettings() {
+        setupNavigation();
+        setupFormHandling();
+        setupAvatarUpload();
+        setupPasswordStrength();
+        setupBioCounter();
+    }
+
+    function setupNavigation() {
+        const navItems = document.querySelectorAll('.settings-nav .nav-item');
+        const sections = document.querySelectorAll('.settings-section');
+
+        navItems.forEach(item => {
+            item.addEventListener('click', function() {
+                const sectionId = this.getAttribute('data-section') + '-section';
+
+                // Update active states
+                navItems.forEach(nav => nav.classList.remove('active'));
+                this.classList.add('active');
+
+                sections.forEach(section => {
+                    section.classList.remove('active');
+                    if (section.id === sectionId) {
+                        setTimeout(() => section.classList.add('active'), 50);
+                    }
+                });
+            });
+        });
+    }
+
+    function setupFormHandling() {
+        const forms = document.querySelectorAll('.settings-form');
+
+        forms.forEach(form => {
+            form.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                await saveSettings(this);
+            });
+        });
+    }
+
+    function setupAvatarUpload() {
+        const avatarUpload = document.getElementById('avatarUpload');
+        const avatarImage = document.getElementById('avatarImage');
+
+        if (avatarUpload && avatarImage) {
+            avatarUpload.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    if (file.size > 5 * 1024 * 1024) {
+                        showToast('File size must be less than 5MB', 'error');
+                        return;
+                    }
+
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        avatarImage.src = e.target.result;
+                        showToast('Profile picture updated', 'success');
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+    }
+
+    function setupPasswordStrength() {
+        const passwordInput = document.getElementById('newPassword');
+        const strengthFill = document.querySelector('.strength-fill');
+        const strengthText = document.querySelector('.strength-text');
+
+        if (passwordInput && strengthFill) {
+            passwordInput.addEventListener('input', function() {
+                const strength = calculatePasswordStrength(this.value);
+                updatePasswordStrength(strength, strengthFill, strengthText);
+            });
+        }
+    }
+
+    function setupBioCounter() {
+        const bioTextarea = document.querySelector('#profileForm textarea');
+        const charCount = document.getElementById('bioCharCount');
+
+        if (bioTextarea && charCount) {
+            bioTextarea.addEventListener('input', function() {
+                const count = this.value.length;
+                charCount.textContent = `${count}/200`;
+
+                if (count > 180) {
+                    charCount.style.color = 'var(--warning)';
+                } else if (count > 200) {
+                    charCount.style.color = 'var(--error)';
+                } else {
+                    charCount.style.color = 'var(--text-muted)';
+                }
+            });
+
+            // Initialize count
+            charCount.textContent = `${bioTextarea.value.length}/200`;
+        }
+    }
+
+    function calculatePasswordStrength(password) {
+        let strength = 0;
+
+        if (password.length >= 8) strength++;
+        if (password.match(/[a-z]/)) strength++;
+        if (password.match(/[A-Z]/)) strength++;
+        if (password.match(/[0-9]/)) strength++;
+        if (password.match(/[^a-zA-Z0-9]/)) strength++;
+
+        return Math.min(strength, 5);
+    }
+
+    function updatePasswordStrength(strength, strengthFill, strengthText) {
+        if (!strengthFill || !strengthText) return;
+
+        strengthFill.setAttribute('data-strength', strength);
+
+        const messages = [
+            'Very weak',
+            'Weak',
+            'Fair',
+            'Good',
+            'Strong'
+        ];
+
+        strengthText.textContent = messages[strength - 1] || 'Very weak';
+    }
+
+    async function saveSettings(form) {
+        const formData = new FormData(form);
+        const section = form.closest('.settings-section').id.replace('-section', '');
+
+        try {
+            // Simulate API call
+            await new Promise(resolve => setTimeout(resolve, 1000));
+            showToast('Settings saved successfully', 'success');
+        } catch (error) {
+            showToast('Failed to save settings', 'error');
+        }
+    }
+
+    function removeAvatar() {
+        const avatarImage = document.getElementById('avatarImage');
+        const defaultAvatar = '/static/images/default-avatar.jpg';
+
+        avatarImage.src = defaultAvatar;
+        showToast('Profile picture removed', 'success');
+    }
+
+    function showPasswordModal() {
+        document.getElementById('passwordModal').classList.add('active');
+    }
+
+    function showDeleteModal() {
+        document.getElementById('deleteModal').classList.add('active');
+    }
+
+    function closeModal(modalId) {
+        document.getElementById(modalId).classList.remove('active');
+    }
+
+    function resetForm(formId) {
+        const form = document.getElementById(formId);
+        form.reset();
+        showToast('Form reset to saved values', 'info');
+    }
+
+    async function changePassword() {
+        try {
+            await new Promise(resolve => setTimeout(resolve, 1000));
+            showToast('Password changed successfully', 'success');
+            closeModal('passwordModal');
+        } catch (error) {
+            showToast('Failed to change password', 'error');
+        }
+    }
+
+    async function deleteAccount() {
+        try {
+            await new Promise(resolve => setTimeout(resolve, 1000));
+            showToast('Account deleted successfully', 'success');
+            // Redirect would happen here
+        } catch (error) {
+            showToast('Failed to delete account', 'error');
+        }
+    }
+
+    function exportData() {
+        showToast('Data export started', 'info');
+        // Export logic would go here
+    }
+
+    function showToast(message, type = 'success') {
+        const toast = document.getElementById('actionToast');
+        const toastMessage = toast.querySelector('.toast-message');
+        const toastIcon = toast.querySelector('.toast-icon i');
+
+        toastMessage.textContent = message;
+        toast.className = `toast ${type} show`;
+
+        // Update icon based on type
+        const icons = {
+            success: 'fa-check',
+            error: 'fa-exclamation-circle',
+            warning: 'fa-exclamation-triangle',
+            info: 'fa-info-circle'
+        };
+        toastIcon.className = `fas ${icons[type] || 'fa-info-circle'}`;
+
+        setTimeout(() => {
+            toast.classList.remove('show');
+        }, 3000);
+    }
+
+    function hideToast() {
+        document.getElementById('actionToast').classList.remove('show');
+    }
+</script>
+{{end}}

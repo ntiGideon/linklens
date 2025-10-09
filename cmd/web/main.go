@@ -29,6 +29,8 @@ type application struct {
 	userClient      *models.UserModel
 	linkClient      *models.LinkModel
 	customizeClient *models.CustomizeModel
+	analyticsClient *models.AnalyticsModel
+	settingsClient  *models.SettingsModel
 	//emailHelper    *models.EmailHelper
 }
 
@@ -99,6 +101,8 @@ func main() {
 		userClient:      &models.UserModel{DB: db},
 		linkClient:      &models.LinkModel{DB: db},
 		customizeClient: &models.CustomizeModel{DB: db},
+		analyticsClient: &models.AnalyticsModel{DB: db},
+		settingsClient:  &models.SettingsModel{DB: db},
 		//emailHelper:    &emailHelper,
 	}
 

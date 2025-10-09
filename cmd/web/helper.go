@@ -29,6 +29,8 @@ type templateData struct {
 
 	// dynamic data
 	DashboardData models.DashboardData
+	AnalyticsData models.AnalyticsData
+	SettingsData  models.SettingsData
 }
 
 func connectSqlServerDb(connectionString string) (*ent.Client, error) {
